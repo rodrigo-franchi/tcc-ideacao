@@ -1,10 +1,12 @@
 """Gera o DOCX limpo do Stage 1 a partir do template preenchido, removendo duplicações."""
 import copy
+import re
 import sys
 from pathlib import Path
 
 import docx
 from docx.oxml.ns import qn
+from docx.shared import Cm
 
 sys.path.insert(0, str(Path(__file__).parent))
 import conteudo_stage1 as c  # noqa: E402
@@ -128,6 +130,19 @@ def texto_celula(tc, texto, tamanho="14"):
         jc.set(W("w:val"), "left")
 
 
+def ajustar_pagina(d):
+    """Fixa o papel timbrado à página e afasta o texto dos logos (topo) e das ondas (rodapé)."""
+    sec = d.sections[0]
+    sec.top_margin, sec.bottom_margin = Cm(3.6), Cm(2.8)
+    sec.header_distance, sec.footer_distance = Cm(1.0), Cm(2.0)
+    for shape in sec.header._element.iter("{urn:schemas-microsoft-com:vml}shape"):
+        estilo = shape.get("style")
+        estilo = re.sub(r"mso-position-(horizontal|vertical)-relative:[a-z-]+", r"mso-position-\1-relative:page", estilo)
+        estilo = re.sub(r"margin-left:[-0-9.]+pt", "margin-left:0pt", estilo)
+        estilo = re.sub(r"margin-top:[-0-9.]+pt", "margin-top:0pt", estilo)
+        shape.set("style", estilo)
+
+
 def main():
     d = docx.Document(ORIG)
     rows = d.tables[0]._tbl.tr_lst
@@ -185,7 +200,22 @@ def main():
     sobra = [el for el in corpo[-4:-1] if el.tag == W("w:p") and not "".join(el.itertext()).strip()]
     for el in sobra[1:]:
         d.element.body.remove(el)
+    if sobra:
+        final = sobra[0]
+        ppr = final.find(W("w:pPr"))
+        if ppr is None:
+            ppr = docx.oxml.OxmlElement("w:pPr")
+            final.insert(0, ppr)
+        for antigo in ppr.findall(W("w:spacing")):
+            ppr.remove(antigo)
+        sp = docx.oxml.OxmlElement("w:spacing")
+        sp.set(W("w:before"), "0")
+        sp.set(W("w:after"), "0")
+        sp.set(W("w:line"), "20")
+        sp.set(W("w:lineRule"), "exact")
+        ppr.append(sp)
 
+    ajustar_pagina(d)
     d.core_properties.title = c.TITULO
     d.core_properties.author = "; ".join(c.INTEGRANTES)
     d.save(SAIDA)
