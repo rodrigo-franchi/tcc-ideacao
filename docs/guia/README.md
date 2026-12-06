@@ -6,7 +6,7 @@ Trilho para executar o plano da proposta (Stage 1 v2) até a defesa, sem pular e
 
 1. **Antes de começar cada stage**, leia o arquivo do stage e confira o **critério de entrada**. Se algum item não estiver cumprido, resolva antes de avançar.
 2. **Toda segunda-feira**, abra o [STATUS.md](STATUS.md), marque o que foi feito na semana anterior e confira os passos da semana.
-3. **Ao fim de cada passo**, marque o checkbox no arquivo do stage e feche a issue correspondente no GitHub.
+3. **Ao fim de cada passo**, marque o checkbox na issue do stage no GitHub (cada stage tem uma issue e uma milestone com a data do gate; veja [Milestones](https://github.com/rodrigo-franchi/tcc-ideacao/milestones)). Feche a issue quando o gate for desbloqueado.
 4. **Antes do gate**, todos os itens do checklist do gate precisam estar marcados. Agende a reunião com no mínimo 24 h de antecedência (Art. 24), nunca aos domingos (Art. 26), com todos os integrantes (Art. 23).
 5. **Depois do gate**, registre o parecer do avaliador na seção "Parecer" do stage e transforme cada ajuste pedido em um passo do stage seguinte.
 
