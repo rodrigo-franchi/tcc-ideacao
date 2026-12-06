@@ -11,11 +11,13 @@
 ## Passo a passo
 
 1. [ ] **Dom 06/12 — Todos:** ler a proposta v2 (`docs/tcc/12-proposta-stage-1-v2.md`) e anotar dúvidas.
-2. [ ] **Seg 07/12 — Todos:** confirmar a divisão das falas nas notas dos slides; ajustar `scripts/conteudo_stage1.py` se necessário e regerar o DOCX e os slides.
-3. [ ] **Seg 07/12 — Todos:** ensaio cronometrado (meta: 10 min + 5 min de perguntas).
-4. [ ] **Seg 07/12 — C:** enviar o DOCX v2 ao avaliador antes da reunião.
-5. [ ] **Ter 08/12 — Todos:** reunião do Gate 1.
-6. [ ] **Ter 08/12 — C:** registrar o parecer abaixo e no STATUS.md.
+2. [ ] **Seg 07/12 — Todos:** conferir no AVA se o tema está entre os temas das Normas Complementares (Art. 4º).
+3. [ ] **Seg 07/12 — Todos:** confirmar a divisão das falas nas notas dos slides; ajustar `scripts/conteudo_stage1.py` se necessário e regerar o DOCX e os slides.
+4. [ ] **Seg 07/12 — Todos:** cada integrante deve conseguir explicar a proposta inteira, não só a própria parte (avaliação individual, Art. 19).
+5. [ ] **Seg 07/12 — Todos:** ensaio cronometrado (meta: 10 min + 5 min de perguntas).
+6. [ ] **Seg 07/12 — C:** enviar o DOCX v2 ao avaliador antes da reunião.
+7. [ ] **Ter 08/12 — Todos:** reunião do Gate 1.
+8. [ ] **Ter 08/12 — C:** registrar o parecer abaixo e no STATUS.md.
 
 ## Perguntas prováveis da banca (preparar resposta)
 

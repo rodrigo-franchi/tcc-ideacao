@@ -21,7 +21,7 @@
 ## Semana 5 (14/12–20/12) — instrumentos
 
 7. [ ] **A:** escrever os testes de aceitação ocultos de v1 e v2 de cada tarefa, em repositório ou branch privado, sem acesso de C.
-8. [ ] **C:** escrever o script de execução: cria branch a partir do commit-base, registra timestamps (início, cada ciclo de correção, aceite), roda testes ocultos, mede complexidade (lizard) e churn (git diff --stat), grava um CSV por execução.
+8. [ ] **C:** escrever o script de execução: cria branch a partir do commit-base, registra timestamps (início, cada ciclo de correção, aceite), roda testes ocultos, mede complexidade (lizard) e churn (git diff --stat), grava um CSV por execução. Nenhum token ou credencial pode aparecer nos logs ou no repositório (checklist ético).
 9. [ ] **C:** definir o sorteio da ordem das condições por tarefa (semente fixa) em `docs/protocolo/ordem.csv`.
 10. [ ] **Todos:** redigir o protocolo de pré-registro em `docs/protocolo/pre-registro.md`: hipóteses H1–H6, métricas, timebox por execução, critério de falha, análise (Wilcoxon pareado, delta de Cliff), regra para dados faltantes.
 11. [ ] **C:** commitar o pré-registro e criar a tag `pre-registro-v1`. A partir daqui, mudanças só via `docs/protocolo/desvios.md`.

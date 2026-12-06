@@ -38,4 +38,6 @@ Recessos: 21/12/2026 a 10/01/2027 e 08/02 a 10/02/2027 (Carnaval). Entrega inici
 - Nada de mudar hipóteses, métricas ou análise depois do pré-registro sem registrar o desvio em `docs/protocolo/desvios.md` (evita HARKing).
 - Resultado nulo ou negativo é resultado: reporte integralmente.
 - Números e citações só com fonte primária conferida.
-- O regulamento exige gates com **pelo menos três professores distintos** ao longo do TCC (Art. 28). Ao agendar, confira quem já avaliou.
+- O regulamento exige gates com **pelo menos três professores distintos** ao longo do TCC (Art. 24, parágrafo único, e Art. 28). Ao agendar, confira quem já avaliou.
+- Gate bloqueado: agende reuniões de orientação (24 h de antecedência), faça os ajustes e peça nova avaliação dentro do prazo do stage (Art. 18).
+- Conformidade com o regulamento, o ebook e a ética: [conformidade.md](conformidade.md).

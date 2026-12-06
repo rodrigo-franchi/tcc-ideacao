@@ -20,8 +20,9 @@
 
 5. [ ] **Todos:** revisão cruzada (cada um revisa a seção de outro).
 6. [ ] **C:** normalização ABNT: citações autor-data, referências, figuras, tabelas, resumo, abstract, palavras-chave; 12–30 páginas.
-7. [ ] **C:** conferir cada número citado contra a fonte primária.
-8. [ ] **C:** slides do Gate 5 e agendamento com 24 h de antecedência.
+7. [ ] **C:** incluir a declaração de uso de IA (ferramentas, finalidade e revisão humana), sem atribuir autoria à IA (material de ética e integridade da UFG).
+8. [ ] **C:** conferir cada número citado contra a fonte primária.
+9. [ ] **C:** slides do Gate 5 e agendamento com 24 h de antecedência.
 
 ## Checklist do Gate 5
 
