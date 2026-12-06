@@ -5,7 +5,7 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
+from pptx.enum.chart import XL_CHART_TYPE, XL_TICK_LABEL_POSITION
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
@@ -76,8 +76,8 @@ fundo.fill.solid()
 fundo.fill.fore_color.rgb = ESCURO
 fundo.line.fill.background()
 caixa(s, Inches(0.8), Inches(1.4), Inches(11.5), Inches(0.6), "TCC — GATE 1: IDEAÇÃO", 16, RGBColor(0xB9, 0xB5, 0xFF), True)
-caixa(s, Inches(0.8), Inches(2.0), Inches(11.5), Inches(1.0), "Menos complexidade, menos retrabalho", 44, BRANCO, True)
-caixa(s, Inches(0.8), Inches(3.1), Inches(11.5), Inches(1.2), "Avaliação experimental do AI-DLC em desenvolvimento novo e manutenção legada assistidos por IA", 24, BRANCO)
+caixa(s, Inches(0.8), Inches(2.0), Inches(11.5), Inches(1.0), "Menos complexidade, menos retrabalho", 40, BRANCO, True)
+caixa(s, Inches(0.8), Inches(3.2), Inches(11.5), Inches(1.2), "Avaliação experimental do AI-DLC em desenvolvimento novo e manutenção legada assistidos por IA", 24, BRANCO)
 caixa(s, Inches(0.8), Inches(4.9), Inches(11.5), Inches(1.4), [", ".join(c.INTEGRANTES), "Especialização em Engenharia de Software: Automação e Inovação com IA Generativa — AKCIT/UFG", "Formato: relatório técnico (pesquisa de desenvolvimento experimental)"], 15, RGBColor(0xD8, 0xD6, 0xF5))
 s.notes_slide.notes_text_frame.text = "Rodrigo (30 s): apresentar o grupo e o título. Uma frase: queremos medir se um início mais exigente com IA evita retrabalho no fim."
 
@@ -110,6 +110,8 @@ cd.add_series("Variação (%)", (55.8, -19.0, -1.5, -7.2))
 gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(0.6), Inches(1.4), Inches(7.2), Inches(5.2), cd)
 ch = gf.chart
 ch.has_legend = False
+ch.has_title = False
+ch.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
 ch.plots[0].has_data_labels = True
 ch.plots[0].data_labels.font.size = Pt(14)
 ch.plots[0].data_labels.number_format = '+0.0"%";-0.0"%"'
@@ -131,7 +133,7 @@ caixa(s, Inches(8.1), Inches(1.5), Inches(4.7), Inches(5), [
 ], 16, fundo=CLARO)
 
 # 4. AI-DLC
-s = slide_base("A proposta da AWS: AI-DLC (AI-Driven Development Life Cycle)", 4,
+s = slide_base("A proposta da AWS: AI-DLC", 4,
                "Daniel (1 min): IA conduz, humano valida. Implementação aberta (MIT-0) roda no GitHub Copilot, o que permite isolar o processo do modelo. Não há avaliação empírica independente localizada: essa é a lacuna.")
 fases = [("Inception", "Intenção → requisitos e unidades de trabalho, com perguntas e validação humana (Mob Elaboration)"),
          ("Construction", "Arquitetura, domínio, código e testes em ciclos curtos (Bolts / Mob Construction)"),
