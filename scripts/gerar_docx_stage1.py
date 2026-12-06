@@ -213,7 +213,14 @@ def main():
         sp.set(W("w:after"), "0")
         sp.set(W("w:line"), "20")
         sp.set(W("w:lineRule"), "exact")
-        ppr.append(sp)
+        posteriores = {W(f"w:{t}") for t in ("ind", "contextualSpacing", "mirrorIndents", "suppressOverlap", "jc",
+                                              "textDirection", "textAlignment", "textboxTightWrap", "outlineLvl",
+                                              "divId", "cnfStyle", "rPr", "sectPr", "pPrChange")}
+        seguinte = next((el for el in ppr if el.tag in posteriores), None)
+        if seguinte is None:
+            ppr.append(sp)
+        else:
+            seguinte.addprevious(sp)
 
     ajustar_pagina(d)
     d.core_properties.title = c.TITULO
