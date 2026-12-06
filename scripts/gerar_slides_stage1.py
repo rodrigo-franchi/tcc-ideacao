@@ -13,7 +13,7 @@ from pptx.util import Inches, Pt
 sys.path.insert(0, str(Path(__file__).parent))
 import conteudo_stage1 as c  # noqa: E402
 
-SAIDA = Path("docs/apresentacao/gate-1-ideacao.pptx")
+SAIDA = Path(__file__).resolve().parent.parent / Path("docs/apresentacao/gate-1-ideacao.pptx")
 ROXO = RGBColor(0x50, 0x4E, 0xE5)
 ESCURO = RGBColor(0x1F, 0x1F, 0x3A)
 CINZA = RGBColor(0x5A, 0x5A, 0x6E)

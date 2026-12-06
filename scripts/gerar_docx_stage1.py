@@ -9,8 +9,9 @@ from docx.oxml.ns import qn
 sys.path.insert(0, str(Path(__file__).parent))
 import conteudo_stage1 as c  # noqa: E402
 
-ORIG = Path("docs/tcc/05-stage-1-proposta-pesquisa.docx")
-SAIDA = Path("docs/tcc/05-stage-1-proposta-pesquisa-v2.docx")
+RAIZ = Path(__file__).resolve().parent.parent
+ORIG = RAIZ / Path("docs/tcc/05-stage-1-proposta-pesquisa.docx")
+SAIDA = RAIZ / Path("docs/tcc/05-stage-1-proposta-pesquisa-v2.docx")
 W = qn
 
 

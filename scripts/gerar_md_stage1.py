@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import conteudo_stage1 as c  # noqa: E402
 
-SAIDA = Path("docs/tcc/12-proposta-stage-1-v2.md")
+SAIDA = Path(__file__).resolve().parent.parent / Path("docs/tcc/12-proposta-stage-1-v2.md")
 
 
 def secao(titulo, paragrafos):
