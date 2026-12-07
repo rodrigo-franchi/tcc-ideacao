@@ -129,3 +129,57 @@ CRONOGRAMA = [
 ]
 
 CRONOGRAMA_DATAS = "Semanas: 1–3 = 16/11 a 06/12/2026; 4–5 = 07/12 a 20/12/2026; 6 = 11/01 a 17/01/2027; 7–9 = 18/01 a 05/02/2027; 10–12 = 15/02 a 07/03/2027; 13–14 = 08/03 a 21/03/2027; 15 = 22/03 a 04/04/2027. Recessos (21/12 a 10/01 e Carnaval) excluídos."
+
+
+def _nota(quem, tempo, objetivo, fala, transicao=""):
+    texto = f"QUEM APRESENTA: {quem} | TEMPO: {tempo}\nOBJETIVO DO SLIDE: {objetivo}\n\nSUGESTÃO DE FALA (adapte com suas palavras; não leia):\n{fala}"
+    if transicao:
+        texto += f"\n\nTRANSIÇÃO: {transicao}"
+    return texto
+
+
+NOTAS_SLIDES = [
+    _nota("Rodrigo", "30 s", "apresentar o grupo, o tema e a ideia central em uma frase.",
+          "“Olá, professor. Eu sou o Rodrigo, e estes são o Daniel e o Rafael. Nosso TCC está no Tema 3, Codificação Assistida por Inteligência Artificial Generativa. O título é ‘Menos complexidade, menos retrabalho’. Em uma frase: queremos medir, com um experimento controlado, se começar o desenvolvimento com IA de forma mais exigente, usando o AI-DLC da AWS, evita retrabalho no final. O formato é relatório técnico.”",
+          "“Começo pelo problema que motivou a pesquisa.”"),
+    _nota("Rodrigo", "1 min 30 s", "mostrar que a complexidade tem custo econômico e deixar claro que a tese ampla é contexto, não o que será testado.",
+          "“Brooks, em 1987, separou dois tipos de complexidade: a essencial, que vem do problema, e a acidental, que vem da forma como construímos a solução. A acidental pode ser reduzida. Ousterhout, de Stanford, define complexidade como tudo o que torna um sistema difícil de entender e de mudar.\n"
+          "Essa complexidade custa caro. O CISQ estima que a baixa qualidade de software custa pelo menos 2,41 trilhões de dólares por ano só nos Estados Unidos. Tornhill e Borg mostraram que código de baixa qualidade tem 15 vezes mais defeitos e leva 124% mais tempo para resolver problemas. A Stripe aponta que o desenvolvedor gasta 17,3 das 41,1 horas semanais com manutenção e código ruim. E Boehm e Basili relatam que corrigir um defeito depois da entrega pode custar até 100 vezes mais do que corrigi-lo em requisitos e projeto.\n"
+          "Nossa tese ampla é que ignorar a complexidade no início gera refações antes e depois do deploy, e isso pesa na velocidade das organizações. Ela é grande demais para um TCC; por isso, aqui ela é contexto, e não o que vamos testar.”",
+          "“E a IA entra exatamente nesse ponto. Daniel.”"),
+    _nota("Daniel", "1 min", "mostrar que a evidência sobre IA é divergente e motivar o foco no processo, e não no modelo.",
+          "“A pergunta é: a IA acelera o código, mas acelera a entrega? As evidências divergem. Peng e colegas, em 2023, mediram que desenvolvedores com Copilot terminaram uma tarefa isolada 55,8% mais rápido. Mas o estudo do METR, de 2025, viu desenvolvedores experientes ficarem 19% mais lentos em repositórios reais e maduros. E o relatório DORA 2024, do Google, associou mais adoção de IA a uma queda estimada de 1,5% no throughput e de 7,2% na estabilidade das entregas.\n"
+          "Uma explicação plausível é que a IA, sem processo, acelera também a produção de complexidade acidental, e o custo aparece depois, como retrabalho. Por isso olhamos para o processo, e não para o modelo.”",
+          "“Um processo que se propõe a resolver isso é o AI-DLC.”"),
+    _nota("Daniel", "1 min", "explicar o AI-DLC e apontar a lacuna de pesquisa.",
+          "“O AI-DLC, AI-Driven Development Life Cycle, foi publicado pela AWS em 2025. A ideia central é: a IA conduz e o humano valida. São três fases. Na Inception, a intenção vira requisitos e unidades de trabalho, com perguntas da IA e validação humana, o que a AWS chama de Mob Elaboration. Na Construction, vêm arquitetura, código e testes em ciclos curtos, chamados Bolts. Na Operations, a implantação, com supervisão humana.\n"
+          "O ponto importante para nós: a AWS liberou uma implementação aberta, com licença MIT-0, que roda dentro do GitHub Copilot. Isso permite manter o mesmo assistente e o mesmo modelo e mudar só o processo. E não encontramos uma avaliação controlada e independente do AI-DLC, principalmente sobre o custo de mudanças. Essa é a lacuna.”",
+          "“Daí vem a nossa pergunta. Rafael.”"),
+    _nota("Rafael", "1 min 30 s", "apresentar a pergunta de pesquisa e as hipóteses, admitindo que a v1 pode ser mais lenta.",
+          "“Nossa pergunta é: com o mesmo assistente de IA, o AI-DLC reduz o lead time total, incluindo uma mudança de requisito posterior, o retrabalho e a complexidade do código, sem piorar a qualidade?\n"
+          "São seis hipóteses. A principal é a H1: o lead time total, somando a versão inicial e a mudança, será menor com o AI-DLC. A H2 olha só a mudança, a v2. A H3 mede o retrabalho: ciclos de correção e código reescrito. A H4 mede complexidade ciclomática e cognitiva. A H5 é de não inferioridade: a qualidade, medida por testes ocultos e regressões, não pode piorar. A H6 é exploratória: verifica se o efeito muda entre código novo e legado.\n"
+          "Um ponto honesto: admitimos que o AI-DLC pode ser mais lento na v1, porque exige mais no início. A aposta está na v2 e no total. A cadeia que vamos observar é processo, complexidade, retrabalho e lead time.”",
+          "“Antes do desenho, mostramos como nos enquadramos nas opções do Regulamento. Daniel.”"),
+    _nota("Daniel", "45 s", "mostrar, para cada opção da documentação, a escolha do grupo e o porquê.",
+          "“Esta tabela mostra, para cada opção que o Regulamento e o ebook permitem, o que escolhemos. Tema 3, Codificação Assistida por IA Generativa. Pesquisa aplicada, explicativa, quase-experimental e com abordagem mista, predominantemente quantitativa. O método é pesquisa de desenvolvimento experimental e, por isso, o formato é relatório técnico, como indica a Tabela 8 do ebook. É quase-experimental porque não sorteamos grupos: cada tarefa roda nas duas condições e é controle de si mesma. E usamos código aberto com licença MIT, sem pessoas nem dados pessoais; portanto, não dependemos do CEP.”",
+          "“O Rodrigo explica o desenho.”"),
+    _nota("Rodrigo", "1 min 30 s", "mostrar que só o processo muda e explicar a mudança surpresa (v2).",
+          "“O princípio do desenho é: só o processo muda. No controle, usamos o GitHub Copilot em modo agente, como usamos hoje. Na intervenção, o mesmo Copilot, com o mesmo modelo, mais as regras do AI-DLC numa versão fixada.\n"
+          "Cada tarefa parte do mesmo commit nas duas condições. Primeiro vem a v1, o requisito inicial, aceita por testes ocultos. Depois do aceite, chega uma mudança surpresa, a v2, que simula o que se descobre perto do deploy ou depois dele. Ela precisa passar nos testes sem causar regressão. Tempo, testes, churn e complexidade são coletados automaticamente.\n"
+          "O projeto proposto é o RealWorld Conduit, um clone do Medium em Node e Express, com licença MIT, especificação OpenAPI e suíte de testes externa; vamos confirmá-lo no piloto. São 8 tarefas, 4 novas e 4 legadas, vezes 2 condições, vezes 2 fases: 32 execuções. É um estudo exploratório.”",
+          "“O Rafael mostra por que o resultado será confiável.”"),
+    _nota("Rafael", "1 min", "antecipar as críticas da banca e mostrar como cada uma é tratada.",
+          "“Cada item aqui responde a uma crítica previsível. Os testes ocultos são escritos antes, por quem não executa: o aceite é automático, sem opinião. O protocolo é pré-registrado num commit datado antes da coleta, então não dá para mudar o critério depois de ver o resultado. Mesmo modelo e mesmo commit isolam o processo. A ordem das condições é alternada, para reduzir o efeito de aprendizagem. A revisão de qualidade é cega. E a análise é pareada: mediana, intervalo interquartil, teste de Wilcoxon e tamanho de efeito. Se o resultado for nulo ou negativo, ele também será reportado.”",
+          "“O Daniel fala de ética, papéis e riscos.”"),
+    _nota("Daniel", "1 min", "mostrar que o trabalho não depende de CEP, que os papéis são claros e que os riscos têm mitigação.",
+          "“Na ética: usamos só código aberto licenciado, sem participantes externos nem dados pessoais. Por isso, pelo Art. 21, não precisamos do CEP. O uso de IA será declarado no relatório.\n"
+          "Nos papéis: A escreve as tarefas e os testes ocultos; B faz a revisão cega e a análise; C cuida do script, das execuções e da consolidação. O protocolo também foi pensado para ser executável por uma pessoa, se necessário.\n"
+          "Nos riscos: o não determinismo da IA é tratado com versão fixada e registro de todas as execuções; a amostra pequena, com leitura exploratória e tamanho de efeito; e a representatividade, com um projeto aberto, auditável e com testes externos.”",
+          "“O Rafael mostra o cronograma.”"),
+    _nota("Rafael", "45 s", "mostrar que o cronograma cabe nos stages e onde fica a coleta.",
+          "“O cronograma segue os seis stages do TCC. No Stage 2, nas semanas 4 a 6, escrevemos as tarefas, os testes ocultos e o protocolo, fixamos a versão do AI-DLC e fazemos o piloto antes do Gate 2. A coleta das 32 execuções acontece nas semanas 7 a 9, no Stage 3. Depois vêm a revisão cega e a análise estatística no Stage 4, a redação do relatório técnico no Stage 5 e a defesa no Stage 6. Os recessos já foram descontados.”",
+          "“O Rodrigo fecha.”"),
+    _nota("Rodrigo", "1 min", "fechar com a contribuição e pedir feedback objetivo ao avaliador.",
+          "“Para fechar, esperamos três contribuições. A primeira é a primeira comparação controlada que conhecemos do AI-DLC, separando o efeito do processo do efeito do modelo. A segunda é evidência sobre quando um início mais exigente compensa o custo, ou quando não compensa. A terceira é um protocolo com scripts reprodutíveis, abertos no repositório.\n"
+          "Os próximos passos, no Stage 2, são confirmar o projeto no piloto, escrever as 8 tarefas com as mudanças e os testes ocultos, pré-registrar o protocolo e rodar o piloto. Professor, gostaríamos do seu retorno principalmente sobre três pontos: o projeto escolhido, o tamanho da amostra e as métricas. Obrigado.”"),
+]
