@@ -20,7 +20,9 @@ linhas += secao("3. Hipóteses", c.HIPOTESE)
 linhas += secao("4. Objetivos", c.OBJETIVO_GERAL)
 linhas += secao("5. Revisão bibliográfica inicial", c.REVISAO)
 linhas += secao("6. Formato", ["Relatório técnico — pesquisa de desenvolvimento experimental.", c.FORMATO_JUSTIFICATIVA])
-linhas += secao("7. Método preliminar", c.METODO)
+linhas += ["## 7. Método preliminar", "", c.ESCOLHAS_TITULO, "", "| Dimensão | Opções da documentação | Escolha do grupo | Justificativa |", "|---|---|---|---|"]
+linhas += [f"| {d} | {o} | **{e}** | {j} |" for d, o, e, j in c.ESCOLHAS] + [""]
+linhas += [x for p in c.METODO for x in (p, "")]
 linhas += ["## 8. Cronograma", "", "| Stage | Atividade | Semanas |", "|---|---|---|"]
 for stage, atividades in c.CRONOGRAMA:
     for atividade, semanas in atividades:

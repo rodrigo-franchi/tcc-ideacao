@@ -14,6 +14,7 @@ Legenda: **OK** atendido · **GUIA** previsto no guia do stage indicado · **PEN
 | Hipótese testável, se aplicável | Ebook | DOCX, item 3 (H1–H6 direcionais) | OK |
 | Objetivo geral e específicos mensuráveis | Ebook; checklist do Gate 1 | DOCX, item 4 | OK |
 | Revisão bibliográfica inicial com fontes reais | Art. 20, 3; ebook | DOCX, item 5 | OK |
+| Escolha explícita entre as opções da documentação (natureza, objetivo, procedimento, abordagem, método, formato) | Ebook, cap. 2 e Tabela 8; Art. 12 | DOCX, item 7 (enquadramento); slide 6 | OK |
 | Formato compatível com o método (desenvolvimento experimental → relatório técnico) | Art. 12; Tabela 8 do ebook | DOCX, item 6 | OK |
 | Método preliminar, linha de base, lead time definido | Adaptação Stage-gate; checklist | DOCX, item 7 | OK |
 | Desenvolvimento novo e manutenção legada separados | Checklist do Gate 1 | DOCX, itens 3 e 7 (H6 e amostra 4 + 4) | OK |

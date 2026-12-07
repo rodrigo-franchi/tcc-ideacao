@@ -30,7 +30,8 @@
 ## Checklist do gate
 
 - [ ] Tema, problema, hipóteses, objetivos, revisão, formato, método, referências e cronograma no DOCX.
-- [ ] Slides com 10 slides e falas dos três.
+- [ ] Escolhas do grupo explícitas para cada opção da documentação (grupo, tema, natureza, objetivo, procedimento, abordagem, método, formato e fonte de dados): DOCX item 7, slide 6.
+- [ ] Slides com 11 slides e falas dos três.
 - [ ] Riscos e ética (sem CEP, Art. 21) explicados.
 
 ## Parecer

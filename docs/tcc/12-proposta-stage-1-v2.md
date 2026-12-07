@@ -76,11 +76,25 @@ Lacuna. A literatura sustenta que a complexidade e o retrabalho tardio são caro
 
 Relatório técnico — pesquisa de desenvolvimento experimental.
 
-Justificativa: a pesquisa cria e avalia, por prototipação e testes, um procedimento prático (o protocolo experimental com o AI-DLC), o que caracteriza pesquisa de desenvolvimento experimental, correspondente ao formato de relatório técnico na Tabela 8 do ebook (AKCIT, 2025). Abordagem quantitativa com apoio qualitativo; desenho quase-experimental pareado intra-tarefa.
+Justificativa: a pesquisa cria e avalia, por prototipação e testes, um procedimento prático (o protocolo experimental com o AI-DLC), o que caracteriza pesquisa de desenvolvimento experimental, correspondente ao formato de relatório técnico na Tabela 8 do ebook (AKCIT, 2025). Abordagem mista, com predominância quantitativa; desenho quase-experimental pareado intra-tarefa.
 
 ## 7. Método preliminar
 
-Natureza e desenho. Pesquisa aplicada, explicativa, de desenvolvimento experimental, com desenho quase-experimental pareado intra-tarefa (cada tarefa é executada nas duas condições), conforme Wohlin et al. (2012).
+Enquadramento metodológico: para cada dimensão prevista no Regulamento e no ebook (AKCIT, 2025), as opções possíveis e a escolha do grupo.
+
+| Dimensão | Opções da documentação | Escolha do grupo | Justificativa |
+|---|---|---|---|
+| Composição do grupo | dois ou três discentes (Art. 6º) | **três integrantes** | a divisão de papéis permite separar autoria dos testes, execução e revisão cega; o protocolo também é executável por um integrante |
+| Tema | temas das Normas Complementares (Art. 4º) | **agentes de inteligência artificial aplicados à Engenharia de Software** | recorte no AI-DLC, processo de desenvolvimento assistido por IA |
+| Natureza | básica ou aplicada | **aplicada** | busca resolver um problema prático: o retrabalho e o lead time no desenvolvimento assistido por IA |
+| Objetivo | exploratória, descritiva ou explicativa | **explicativa** | investiga o efeito do processo (variável independente) sobre lead time, retrabalho e complexidade (variáveis dependentes); pelo tamanho da amostra, os resultados terão leitura exploratória |
+| Procedimento | bibliográfica, documental, levantamento, campo, quase-experimental, experimental ou pesquisa-ação | **quase-experimental** | há manipulação do processo, mas não há randomização de unidades em grupos distintos: cada tarefa é executada nas duas condições e serve de controle de si mesma |
+| Abordagem | quantitativa, qualitativa ou mista | **mista, com predominância quantitativa** | métricas numéricas com análise pareada, complementadas pela análise qualitativa das falhas e da revisão cega |
+| Método | pesquisa bibliográfica, pesquisa documental, observacional quantitativa, observacional qualitativa, relato de caso, relato de experiência, benchmarking ou pesquisa de desenvolvimento experimental | **pesquisa de desenvolvimento experimental** | cria e avalia, por prototipação e testes, um procedimento prático: o protocolo de desenvolvimento com o AI-DLC |
+| Formato | artigo científico ou relatório técnico (Art. 12) | **relatório técnico** | a Tabela 8 do ebook associa a pesquisa de desenvolvimento experimental ao relatório técnico |
+| Fonte de dados | código próprio, código licenciado ou dados públicos | **código aberto licenciado (MIT)** | não envolve pessoas nem dados pessoais e dispensa o CEP (Art. 21) |
+
+Desenho. Quase-experimento pareado intra-tarefa (cada tarefa é executada nas duas condições), conforme Wohlin et al. (2012).
 
 Projeto experimental. RealWorld “Conduit”, aplicação de referência em Node.js/Express de código aberto (licença MIT), que possui especificação OpenAPI oficial e suíte externa de testes de API (GOTHINKSTER, 2024). Por estar sem manutenção ativa desde 2024, oferece código legado real; novas funcionalidades podem ser adicionadas em módulos independentes. A escolha será confirmada no piloto do Stage 2.
 

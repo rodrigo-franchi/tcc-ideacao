@@ -1,4 +1,4 @@
-"""Gera os slides da apresentação do Gate 1 (10 minutos)."""
+"""Gera os slides da apresentação do Gate 1 (cerca de 10 minutos)."""
 import sys
 from pathlib import Path
 
@@ -7,7 +7,7 @@ from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_TICK_LABEL_POSITION
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -161,8 +161,32 @@ for i, (h, d) in enumerate(hs):
     caixa(s, x, y, Inches(3.9), Inches(1.4), [(h, True), d], 16, ESCURO, fundo=CLARO if h != "H1" else RGBColor(0xD9, 0xD5, 0xFF))
 caixa(s, Inches(0.6), Inches(6.35), Inches(12), Inches(0.5), "Cadeia observada: processo → complexidade → retrabalho → lead time", 15, ROXO, True)
 
-# 6. Desenho experimental
-s = slide_base("Desenho: só o processo muda", 6,
+# 6. Enquadramento
+s = slide_base("Opções da documentação × escolha do grupo", 6,
+               "Daniel (45 s): para cada dimensão do Regulamento e do ebook, mostrar a escolha e o porquê. Destaque: desenvolvimento experimental → relatório técnico (Tabela 8); quase-experimental porque cada tarefa é seu próprio controle, sem randomização em grupos.")
+tab = s.shapes.add_table(len(c.ESCOLHAS) + 1, 3, Inches(0.6), Inches(1.35), Inches(12.1), Inches(5.4)).table
+for j, (cab, larg) in enumerate([("Dimensão", 2.1), ("Opções da documentação", 5.6), ("Escolha do grupo", 4.4)]):
+    tab.columns[j].width = Inches(larg)
+    tab.cell(0, j).text = cab
+for i, (d, o, e, _j) in enumerate(c.ESCOLHAS, start=1):
+    for j, txt in enumerate((d, o, e)):
+        tab.cell(i, j).text = txt
+for i in range(len(c.ESCOLHAS) + 1):
+    for j in range(3):
+        cel = tab.cell(i, j)
+        cel.margin_top = cel.margin_bottom = Inches(0.03)
+        cel.vertical_anchor = MSO_ANCHOR.MIDDLE
+        for p in cel.text_frame.paragraphs:
+            for r in p.runs:
+                r.font.size = Pt(12)
+                r.font.name = "Arial"
+                r.font.bold = i == 0 or j == 2
+                r.font.color.rgb = BRANCO if i == 0 else ESCURO
+        cel.fill.solid()
+        cel.fill.fore_color.rgb = ROXO if i == 0 else (CLARO if j == 2 else BRANCO)
+
+# 7. Desenho experimental
+s = slide_base("Desenho: só o processo muda", 7,
                "Rodrigo (1 min 30 s): mesma tarefa, mesmo commit, mesmo modelo. v2 é a mudança surpresa revelada depois do aceite da v1. 32 execuções curtas, automatizadas.")
 caixa(s, Inches(0.6), Inches(1.4), Inches(5.9), Inches(1.9), [("Controle", True), "GitHub Copilot (modo agente), como usado hoje"], 18, ESCURO, fundo=CLARO)
 caixa(s, Inches(6.8), Inches(1.4), Inches(5.9), Inches(1.9), [("Intervenção", True), "Mesmo Copilot + mesmo modelo + regras do AI-DLC (versão fixada)"], 18, BRANCO, fundo=ROXO)
@@ -175,8 +199,8 @@ caixa(s, Inches(0.6), Inches(5.4), Inches(12), Inches(1.4), [
     ("Amostra: 8 tarefas (4 novas + 4 legadas) × 2 condições × 2 fases = 32 execuções — estudo exploratório.", True),
 ], 16)
 
-# 7. Rigor
-s = slide_base("Por que o resultado será confiável", 7,
+# 8. Rigor
+s = slide_base("Por que o resultado será confiável", 8,
                "Rafael (1 min): cada item fecha uma crítica previsível da banca. Resultado nulo ou negativo também será reportado.")
 itens = [("Testes ocultos escritos antes", "por quem não executa: aceite é automático, sem opinião"),
          ("Protocolo pré-registrado", "commit datado com hipóteses, tarefas, métricas e análise antes da coleta"),
@@ -188,15 +212,15 @@ for i, (t, d) in enumerate(itens):
     col, lin = i % 2, i // 2
     caixa(s, Inches(0.6 + col * 6.1), Inches(1.4 + lin * 1.75), Inches(5.9), Inches(1.55), [(t, True), d], 17, ESCURO, fundo=CLARO)
 
-# 8. Ética, papéis e riscos
-s = slide_base("Ética, papéis e riscos", 8,
+# 9. Ética, papéis e riscos
+s = slide_base("Ética, papéis e riscos", 9,
                "Daniel (1 min): sem CEP (Art. 21). Papéis claros; o protocolo é executável por uma pessoa, se necessário.")
 caixa(s, Inches(0.6), Inches(1.4), Inches(3.9), Inches(5.2), [("Ética", True), "Só código aberto licenciado.", "Sem participantes externos nem dados pessoais → sem CEP (Art. 21).", "Uso de IA declarado."], 16, fundo=CLARO)
 caixa(s, Inches(4.7), Inches(1.4), Inches(3.9), Inches(5.2), [("Papéis", True), "A: tarefas e testes ocultos.", "B: revisão cega e análise.", "C: script, execuções e consolidação.", "Plano B: executável por um integrante."], 16, fundo=CLARO)
 caixa(s, Inches(8.8), Inches(1.4), Inches(3.9), Inches(5.2), [("Riscos → mitigação", True), "Não determinismo → versão fixada, todas as execuções registradas.", "Amostra pequena → exploratório + tamanho de efeito.", "Projeto pouco representativo → aberto, auditável, com testes externos."], 16, fundo=CLARO)
 
-# 9. Cronograma
-s = slide_base("Cronograma (Stage-gate)", 9,
+# 10. Cronograma
+s = slide_base("Cronograma (Stage-gate)", 10,
                "Rafael (45 s): Gate 2 com protocolo pré-registrado e piloto. Coleta nas semanas 7–9.")
 rows, cols = 7, 16
 tbl = s.shapes.add_table(rows, cols, Inches(0.6), Inches(1.4), Inches(12.1), Inches(4.4)).table
@@ -227,8 +251,8 @@ for i, (stage, atividades) in enumerate(c.CRONOGRAMA, start=1):
         cj.fill.fore_color.rgb = ROXO if j in semanas else RGBColor(0xF5, 0xF5, 0xFA)
 caixa(s, Inches(0.6), Inches(6.0), Inches(12), Inches(0.8), c.CRONOGRAMA_DATAS, 11, CINZA)
 
-# 10. Encerramento
-s = slide_base("Contribuição esperada e próximos passos", 10,
+# 11. Encerramento
+s = slide_base("Contribuição esperada e próximos passos", 11,
                "Rodrigo (1 min): fechar com a contribuição e pedir feedback do orientador sobre projeto, tamanho da amostra e métricas.")
 caixa(s, Inches(0.6), Inches(1.4), Inches(6), Inches(5.2), [("Contribuição", True),
       "Primeira comparação controlada conhecida do AI-DLC, isolando processo de modelo.",

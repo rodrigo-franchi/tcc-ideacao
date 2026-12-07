@@ -143,7 +143,24 @@ def ajustar_pagina(d):
         shape.set("style", estilo)
 
 
+def cronograma_em_nova_pagina(tbl, primeira_linha):
+    novo = docx.oxml.OxmlElement("w:tbl")
+    for tag in ("w:tblPr", "w:tblGrid"):
+        novo.append(copy.deepcopy(tbl.find(W(tag))))
+    for tr in tbl.findall(W("w:tr"))[primeira_linha:]:
+        novo.append(tr)
+    quebra = docx.oxml.OxmlElement("w:p")
+    r = docx.oxml.OxmlElement("w:r")
+    br = docx.oxml.OxmlElement("w:br")
+    br.set(W("w:type"), "page")
+    r.append(br)
+    quebra.append(r)
+    tbl.addnext(quebra)
+    quebra.addnext(novo)
+
+
 def main():
+
     d = docx.Document(ORIG)
     rows = d.tables[0]._tbl.tr_lst
     tc = lambda i, j=0: rows[i].findall(W("w:tc"))[j]
@@ -158,7 +175,7 @@ def main():
     preencher(tc(7), c.OBJETIVO_GERAL, destacar=False, recuar_numerados=True)
     preencher(tc(9), c.REVISAO)
     tc(11, 1).append(novo_paragrafo(c.FORMATO_JUSTIFICATIVA, "Justificativa:"))
-    preencher(tc(13), c.METODO)
+    preencher(tc(13), c.escolhas_paragrafos() + c.METODO)
     preencher(tc(15), c.REFERENCIAS, destacar=False)
 
     grade = rows[17].find(f".//{W('w:tbl')}")
@@ -174,6 +191,7 @@ def main():
             idx += 1
     nota = novo_paragrafo(c.CRONOGRAMA_DATAS)
     rows[17].findall(W("w:tc"))[0].append(nota)
+    cronograma_em_nova_pagina(d.tables[0]._tbl, 16)
 
     corpo = list(d.element.body.iterchildren())
     subtitulo = corpo[2].findall(W("w:r"))
