@@ -5,7 +5,7 @@ INTEGRANTES = ["Rodrigo Franchi Jacinto", "Daniel Fernandes Leite Gonzalez", "Ra
 TITULO = "Menos complexidade, menos retrabalho: avaliação experimental do AI-DLC em desenvolvimento novo e manutenção legada assistidos por IA"
 
 TEMA = [
-    "Agentes de inteligência artificial aplicados à Engenharia de Software.",
+    "Tema 3 das Normas Complementares: Codificação Assistida por Inteligência Artificial Generativa (uso de GenAI para geração, complementação, explicação, revisão, refatoração ou documentação de código-fonte).",
     "Recorte: avaliação experimental do AI-DLC (AI-Driven Development Life Cycle), metodologia publicada pela Amazon Web Services (AWS, 2025), como forma de tornar mais exigente o início do desenvolvimento assistido por IA e, com isso, reduzir a complexidade acidental, o retrabalho e o lead time em tarefas de desenvolvimento novo e de manutenção de código legado.",
 ]
 
@@ -54,8 +54,8 @@ ESCOLHAS_TITULO = "Enquadramento metodológico: para cada dimensão prevista no 
 ESCOLHAS = [
     ("Composição do grupo", "dois ou três discentes (Art. 6º)", "três integrantes",
      "a divisão de papéis permite separar autoria dos testes, execução e revisão cega; o protocolo também é executável por um integrante"),
-    ("Tema", "temas das Normas Complementares (Art. 4º)", "agentes de inteligência artificial aplicados à Engenharia de Software",
-     "recorte no AI-DLC, processo de desenvolvimento assistido por IA"),
+    ("Tema", "temas das Normas Complementares (Art. 4º)", "Tema 3: Codificação Assistida por IA Generativa",
+     "o experimento usa GenAI (GitHub Copilot) para gerar, revisar e refatorar código; o recorte avalia o AI-DLC como processo que conduz essa codificação assistida"),
     ("Natureza", "básica ou aplicada", "aplicada",
      "busca resolver um problema prático: o retrabalho e o lead time no desenvolvimento assistido por IA"),
     ("Objetivo", "exploratória, descritiva ou explicativa", "explicativa",

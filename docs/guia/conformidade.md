@@ -9,7 +9,7 @@ Legenda: **OK** atendido · **GUIA** previsto no guia do stage indicado · **PEN
 | Exigência | Fonte | Onde está | Situação |
 |---|---|---|---|
 | Tema | Adaptação Stage-gate; ebook | DOCX, item 1 | OK |
-| Tema dentro dos temas das Normas Complementares | Art. 4º e Art. 31, I | Normas Complementares não estão no repositório | PENDENTE: conferir no AVA |
+| Tema dentro dos temas das Normas Complementares | Art. 4º e Art. 31, I | Tema 3 (Codificação Assistida por IA Generativa), confirmado pelo grupo no AVA; DOCX item 1 e item 7, slide 6 | OK |
 | Problema e pergunta norteadora | Adaptação Stage-gate | DOCX, item 2 | OK |
 | Hipótese testável, se aplicável | Ebook | DOCX, item 3 (H1–H6 direcionais) | OK |
 | Objetivo geral e específicos mensuráveis | Ebook; checklist do Gate 1 | DOCX, item 4 | OK |
@@ -61,7 +61,6 @@ Legenda: **OK** atendido · **GUIA** previsto no guia do stage indicado · **PEN
 
 ## Pendências que só o grupo resolve
 
-1. Conferir no AVA se o tema está entre os temas das Normas Complementares (Art. 4º).
-2. Confirmar a data da defesa e calcular o prazo do Art. 25.
-3. Definir os papéis A, B e C.
-4. Registrar, a cada gate, o nome do avaliador, para garantir três professores distintos.
+1. Confirmar a data da defesa e calcular o prazo do Art. 25.
+2. Definir os papéis A, B e C.
+3. Registrar, a cada gate, o nome do avaliador, para garantir três professores distintos.

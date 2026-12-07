@@ -11,7 +11,7 @@
 ## Passo a passo
 
 1. [ ] **Dom 06/12 — Todos:** ler a proposta v2 (`docs/tcc/12-proposta-stage-1-v2.md`) e anotar dúvidas.
-2. [ ] **Seg 07/12 — Todos:** conferir no AVA se o tema está entre os temas das Normas Complementares (Art. 4º).
+2. [x] **Seg 07/12 — Todos:** conferir no AVA se o tema está entre os temas das Normas Complementares (Art. 4º). Escolhido: Tema 3, Codificação Assistida por IA Generativa.
 3. [ ] **Seg 07/12 — Todos:** confirmar a divisão das falas nas notas dos slides; ajustar `scripts/conteudo_stage1.py` se necessário e regerar o DOCX e os slides.
 4. [ ] **Seg 07/12 — Todos:** cada integrante deve conseguir explicar a proposta inteira, não só a própria parte (avaliação individual, Art. 19).
 5. [ ] **Seg 07/12 — Todos:** ensaio cronometrado (meta: 10 min + 5 min de perguntas).
