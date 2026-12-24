@@ -1,0 +1,41 @@
+# Como executar (script `scripts/experimento/executar.py`)
+
+## Preparação (uma vez por máquina)
+
+1. Ambiente do Conduit conforme `ambiente.md` (banco em `127.0.0.1:5432`), Docker, Python 3.10+, `pip install -r scripts/experimento/requirements.txt`, Hurl 8.1.0.
+2. Copilot CLI ≥ 1.0.74 (ou VS Code ≥ 1.130) e Bun ≥ 1.4.4, exigido pelos hooks do AI-DLC. Registre `copilot --version` e o modelo em `ambiente.md`.
+3. Runtime do AI-DLC v2.12.0 extraído (sha256 `b219879bd55058390359100d8ab9ac7a3eb28e1660db0d35b89b9c58184ed925`):
+   `curl -fsSL -o rt.tgz https://github.com/awslabs/aidlc-workflows/releases/download/v2.12.0/aidlc-copy-runtime-2.12.0.tar.gz && tar xzf rt.tgz`.
+4. Coleção Postman de 2024: `git -C realworld-spec show a0767b8:api/Conduit.postman_collection.json > postman-2024/Conduit.postman_collection.json`.
+5. SonarQube local: `docker run -d --name sonarqube -p 127.0.0.1:9000:9000 sonarqube:25.11.0.114957-community`. Troque a senha do admin, gere um token do tipo **User** e exporte `SONAR_HOST_URL` e `SONAR_TOKEN` num arquivo fora do repositório. Tokens do tipo "Global Analysis" não leem o resultado (HTTP 403).
+6. Variáveis de caminho, quando diferentes do padrão: `CONDUIT_DIR`, `TESTES_OCULTOS`, `AIDLC_RUNTIME`, `POSTMAN_COLLECTION`, `RESULTADOS`, `HURL_BIN`.
+
+## Testes ocultos
+
+Ficam fora deste repositório, num repositório privado do integrante A, em `<TESTES_OCULTOS>/<tarefa>/<v1|v2>/<criterio>.hurl`. O nome do arquivo é o ID do critério de aceite, e é só esse ID que o executor repassa ao agente quando o teste falha. Os arquivos usam as variáveis `{{host}}` e `{{uid}}`, como a suíte do RealWorld.
+
+O agente trabalha só na pasta do Conduit. A pasta de testes ocultos não fica dentro dela e não é aberta no editor durante a execução.
+
+## Linha de base (uma vez)
+
+`python3 scripts/experimento/executar.py linha-base` mede o commit-base e grava `resultados/linha-base/linha-base.json`: Postman 309/311, lizard CCN 161 em 118 funções, Sonar com complexidade 148, cognitiva 88 e 1.326 linhas de código.
+
+## Uma execução
+
+```bash
+E=scripts/experimento/executar.py
+python3 $E iniciar --tarefa N4 --condicao controle --fase v1 --executor C   # grava "inicio"
+# entregar ao agente só o enunciado da fase; ao intervir manualmente:
+python3 $E intervencao --id N4-controle-v1 --tipo inicio --nota "motivo"
+python3 $E intervencao --id N4-controle-v1 --tipo fim
+python3 $E avaliar --id N4-controle-v1      # quando o agente disser que terminou; repete a cada ciclo
+python3 $E finalizar --id N4-controle-v1 --tokens <se o Copilot informar>
+```
+
+- `iniciar` cria `exp/<tarefa>-<condicao>-<fase>` a partir do commit-base (v1) ou do estado final da v1 da mesma condição (v2). Na condição `aidlc` da v1, instala o AI-DLC num commit separado, que fica fora do churn.
+- `avaliar` recria o banco, sobe a API, roda os testes ocultos da fase e a regressão Postman, e mostra só os IDs dos critérios que falharam e o número de regressões.
+- `finalizar` commita o estado final e acrescenta uma linha em `resultados/execucoes.csv` com lead time, ciclos, tempo humano, defeitos, regressões, churn, lizard e Sonar.
+- Erro de infraestrutura: repetir com `iniciar ... --repeticao 1`. A pasta anterior é guardada como `-descartada-r1`.
+- Revisão cega: `python3 $E anonimizar` gera `resultados/revisao/R###.diff` sem os arquivos do AI-DLC. O `resultados/mapa-revisao.csv` não vai para o revisor.
+
+Validado no ambiente do Devin em 24/12/2026 com uma tarefa de demonstração (condição `aidlc`, v1 e v2), sem Copilot. O piloto confirma o fluxo com o agente real.

@@ -31,7 +31,10 @@
 
 - [x] Projeto do experimento: RealWorld "Conduit", confirmado no Gate 1.
 - [x] Incluir as referências do desenho metodológico na proposta (ajuste do Gate 1).
-- [ ] Validar o Conduit com a suíte Hurl do RealWorld (Stage 2, passo 3).
+- [x] Validar o Conduit com a suíte Hurl do RealWorld (Stage 2, passo 3): régua decidida em 24/12 (Postman 2024 = regressão; Hurl 2026 = fonte dos testes ocultos legados).
+- [ ] Revisar rascunhos de tarefas (A), rubrica (B) e pré-registro (todos) em `docs/protocolo/`.
+- [ ] Escrever os testes ocultos v1/v2 (A) e criar a tag `pre-registro-v1`.
+- [ ] Baixar do AVA o template do Stage 2 (projeto de pesquisa).
 - [ ] Registrar nome do avaliador e data exata do Gate 1 na tabela abaixo.
 - [ ] Definir quem é A, B e C (ver [README.md](README.md#papéis)).
 - [ ] Conferir a obra original de Myers (regra de 10) ou manter só Boehm & Basili.
