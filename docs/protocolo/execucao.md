@@ -14,7 +14,7 @@
 
 Ficam no repositório privado do A (Rodrigo), fora deste repositório. Modelo e regras: `modelo-teste-oculto.md`.
 
-- **Na execução:** exporte `TESTES_OCULTOS_REPO` (URL do repositório privado, com token só de leitura, guardado fora do repositório). O `avaliar` clona os testes numa pasta temporária, roda e apaga a pasta, e o commit usado fica registrado. Enquanto o agente trabalha, os testes não estão no disco.
+- **Na execução:** exporte `TESTES_OCULTOS_REPO=https://github.com/rodrigo-franchi/tcc-testes-ocultos.git` (sem token na URL) e `TESTES_OCULTOS_TOKEN` (token fine-grained só de leitura, guardado fora do repositório). O token vai por um credential helper e nunca aparece em comandos nem logs. O `avaliar` clona os testes numa pasta temporária, roda e apaga a pasta, e o commit usado fica registrado. Enquanto o agente trabalha, os testes não estão no disco.
 - **Para o A desenvolver os testes:** sem `TESTES_OCULTOS_REPO`, o script usa a pasta local `TESTES_OCULTOS`.
 - **Limitação declarada:** o executor (C) tem acesso de leitura ao repositório e poderia abri-lo. O protocolo o proíbe de abrir o repositório, e ele só repassa ao agente os IDs dos critérios que falharam.
 

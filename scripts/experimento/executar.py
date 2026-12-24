@@ -226,7 +226,9 @@ def testes_ocultos():
         return
     tmp = Path(tempfile.mkdtemp(prefix="avaliacao-"))
     try:
-        sh(["git", "clone", "-q", "--depth", "1", OCULTOS_REPO, str(tmp / "t")])
+        sh(["git", "-c", "credential.helper=",
+            "-c", "credential.helper=!f() { echo username=x-access-token; echo \"password=$TESTES_OCULTOS_TOKEN\"; }; f",
+            "clone", "-q", "--depth", "1", OCULTOS_REPO, str(tmp / "t")])
         yield tmp / "t", sh(["git", "-C", str(tmp / "t"), "rev-parse", "HEAD"]).stdout.strip()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
