@@ -33,7 +33,7 @@ Analisar o **processo AI-DLC** aplicado à codificação assistida pelo GitHub C
 | `ciclos` | número de avaliações com reprovação antes do aceite | `eventos.jsonl` |
 | `churn_linhas` | linhas adicionadas + removidas em relação ao ponto de partida da fase, sem arquivos do AI-DLC, lockfiles e migrações geradas | `git diff --numstat` |
 | `complexidade_ciclomatica`, `complexidade_cognitiva` | total do projeto (métricas `complexity` e `cognitive_complexity`) e diferença em relação ao commit-base | SonarQube Community; lizard como verificação cruzada |
-| `defeitos_ocultos` | número de asserções reprovadas na suíte oculta da tarefa no estado final | Hurl |
+| `defeitos_ocultos` | número de asserções reprovadas nos critérios explícitos da suíte oculta no estado final (as de lacuna ficam em `lacunas_*`) | Hurl |
 | `lacunas_total`, `lacunas_aprovadas` | critérios de lacuna (ver 3.1) no estado aceito ou final; aprovado = todas as asserções do critério passam | Hurl |
 | `perguntas`, `lacunas_perguntadas` | perguntas do agente ao executor; lacunas distintas do gabarito que elas cobriram | `eventos.jsonl` (`pergunta`) |
 | `regressoes` | asserções Postman aprovadas na linha de base (309) que falham no estado final | newman |
