@@ -225,6 +225,22 @@ def eh_lacuna(criterio):
     return "-LAC" in criterio
 
 
+def contar_asserts(arquivo):
+    """Contagem estática usada quando a API não sobe: cada linha `HTTP` e cada asserção das seções [Asserts]."""
+    total, em_asserts = 0, False
+    for linha in arquivo.read_text().splitlines():
+        l = linha.strip()
+        if l.startswith("HTTP"):
+            total, em_asserts = total + 1, False
+        elif l.startswith("["):
+            em_asserts = l == "[Asserts]"
+        elif not l or l.split(" ", 1)[0] in ("GET", "POST", "PUT", "DELETE", "PATCH"):
+            em_asserts = False
+        elif em_asserts and not l.startswith("#"):
+            total += 1
+    return total
+
+
 def cmd_esclarecer(a):
     e = estado(a.id)
     with testes_ocultos() as (raiz, versao):
@@ -261,9 +277,13 @@ def avaliar_codigo(id_, nome, n):
     base = json.loads((RESULTADOS / "linha-base" / "linha-base.json").read_text())
     ok, log = subir_api()
     if not ok:
+        with testes_ocultos() as (raiz, versao):
+            arquivos = sorted((raiz / e["tarefa"] / e["fase"]).glob("*.hurl"))
+            explicitos = sum(contar_asserts(f) for f in arquivos if not eh_lacuna(f.stem))
+            lacunas = sum(1 for f in arquivos if eh_lacuna(f.stem))
         reg = {"n": n, "aprovado": False, "erro": "build", "criterios_falhos": ["BUILD"], "regressoes": "",
-               "defeitos": "", "asserts": "", "lacunas_total": "", "lacunas_aprovadas": ""}
-        evento(id_, nome, **reg)
+               "defeitos": explicitos, "asserts": explicitos, "lacunas_total": lacunas, "lacunas_aprovadas": 0}
+        evento(id_, nome, versao=versao, **reg)
         return reg, [], log
     with testes_ocultos() as (raiz, versao):
         criterios = rodar_hurl(sorted((raiz / e["tarefa"] / e["fase"]).glob("*.hurl")), pasta(id_) / f"hurl-{n}")
@@ -299,6 +319,9 @@ def cmd_avaliar(a):
 
 
 def cmd_finalizar(a):
+    saida = RESULTADOS / "execucoes.csv"
+    if saida.exists() and saida.read_text().splitlines()[0] != ",".join(CAMPOS_CSV):
+        sys.exit(f"{saida} tem colunas de outra versão do script; mova o arquivo antes de finalizar.")
     e = estado(a.id)
     git("add", "-A")
     if git("status", "--porcelain"):
@@ -343,10 +366,7 @@ def cmd_finalizar(a):
              **medir_sonar(f"conduit-{a.id}")}
     e["commit_final"] = final
     (pasta(a.id) / "estado.json").write_text(json.dumps(e, indent=2))
-    saida = RESULTADOS / "execucoes.csv"
     novo = not saida.exists()
-    if not novo and saida.read_text().splitlines()[0] != ",".join(CAMPOS_CSV):
-        sys.exit(f"{saida} tem colunas de outra versão do script; mova o arquivo antes de finalizar.")
     with saida.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=CAMPOS_CSV, extrasaction="ignore")
         if novo:
