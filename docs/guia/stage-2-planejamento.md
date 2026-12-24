@@ -7,7 +7,7 @@
 
 - [x] Gate 1 desbloqueado e parecer registrado no STATUS.md.
 - [x] Cada ajuste pedido no Gate 1 virou um passo abaixo (referências metodológicas no passo 1; escopo sem deploy nos passos 1 e 10; Sonar no passo 8).
-- [ ] Papéis A, B e C definidos.
+- [x] Papéis A, B e C definidos (A = Rodrigo, B = Rafael, C = Daniel).
 
 ## Semana 4 (07/12–13/12) — fundação
 

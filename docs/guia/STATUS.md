@@ -36,7 +36,7 @@
 - [ ] Escrever os testes ocultos v1/v2 (A) e criar a tag `pre-registro-v1`.
 - [ ] Baixar do AVA o template do Stage 2 (projeto de pesquisa).
 - [ ] Registrar nome do avaliador e data exata do Gate 1 na tabela abaixo.
-- [ ] Definir quem é A, B e C (ver [README.md](README.md#papéis)).
+- [x] Papéis definidos em 24/12: A = Rodrigo, B = Rafael, C = Daniel (ver [README.md](README.md#papéis)).
 - [ ] Conferir a obra original de Myers (regra de 10) ou manter só Boehm & Basili.
 - [ ] Confirmar com a coordenação a data da defesa e o prazo do Art. 25 (versão final 15 dias antes).
 
