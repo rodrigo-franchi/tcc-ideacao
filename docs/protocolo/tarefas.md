@@ -37,7 +37,7 @@ Regras gerais:
 - **Aceite:** nenhuma resposta contém hash de senha nem chaves fora do contrato; `image`/`bio` nulos por padrão.
 
 ### L2 — Erros padronizados
-- **Enunciado v1:** erros de validação devem seguir o formato `{"errors": {"<campo>": ["<mensagem>"]}}` com status 422 (por exemplo, `"can't be blank"`), em cadastro, login, artigos e comentários.
+- **Enunciado v1:** os erros de autenticação e de formato não seguem o padrão `{"errors": {"<campo>": ["<mensagem>"]}}`. E-mail malformado no cadastro e no login deve retornar 422 com `"is invalid"`; senha errada no login, 401 com `{"errors": {"credentials": ["invalid"]}}`; requisição sem token em rota protegida, 401 com `{"errors": {"token": ["is missing"]}}`.
 - **Mudança v2:** em artigos e comentários, recurso inexistente deve retornar 404 com `{"errors": {"<recurso>": ["not found"]}}`, e alterar ou apagar conteúdo de outro usuário, 403 com `["forbidden"]`; hoje vários casos retornam 500. Perfis ficam fora (escopo limitado para caber no timebox).
 - **Aceite:** nenhum 500 nos cenários de erro de artigos e comentários; códigos e formatos conforme o enunciado.
 
@@ -46,10 +46,10 @@ Regras gerais:
 - **Mudança v2:** trocar `email` ou `username` para um valor já usado por outro usuário deve retornar 409 com `{"errors": {"<campo>": ["has already been taken"]}}`, também no cadastro.
 - **Aceite:** limpar campos funciona; dados inválidos não são gravados; conflitos retornam 409.
 
-### L4 — Listagem e paginação
-- **Enunciado v1:** `GET /api/articles` e `/api/articles/feed` devem respeitar `limit` (padrão 20) e `offset`, ordenar do mais recente para o mais antigo e informar em `articlesCount` o total do filtro, não o da página.
-- **Mudança v2:** filtros combinados (`tag` + `author` + `favorited`) devem ser aplicados juntos (E lógico) e `GET /api/tags` deve listar só tags em uso por artigos.
-- **Aceite:** páginas sem sobreposição e sem lacunas; contagem correta com filtros.
+### L4 — Listagem e tags
+- **Enunciado v1:** `GET /api/articles` só mostra artigos de contas de demonstração (e os do próprio usuário logado); artigos de usuários comuns somem da listagem pública e dos filtros `author`, `tag` e `favorited`. Faça a listagem mostrar artigos de todos os autores, com `limit` padrão 20, `offset`, ordem do mais recente para o mais antigo e `articlesCount` igual ao total do filtro.
+- **Mudança v2:** `GET /api/tags` deve listar todas as tags usadas por artigos de qualquer autor, sem o corte atual de 10, e uma tag deixa de aparecer quando o último artigo que a usa é apagado.
+- **Aceite:** artigo de usuário comum aparece para visitante e para outro usuário; páginas sem sobreposição e sem lacunas; filtros combinados aplicados juntos; contagem correta; tags completas e sem órfãs.
 
 ## Reservas para o piloto
 
