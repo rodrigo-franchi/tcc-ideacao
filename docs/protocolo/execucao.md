@@ -12,9 +12,11 @@
 
 ## Testes ocultos
 
-Ficam fora deste repositório, num repositório privado do integrante A, em `<TESTES_OCULTOS>/<tarefa>/<v1|v2>/<criterio>.hurl`. O nome do arquivo é o ID do critério de aceite, e é só esse ID que o executor repassa ao agente quando o teste falha. Os arquivos usam as variáveis `{{host}}` e `{{uid}}`, como a suíte do RealWorld.
+Ficam no repositório privado do A (Rodrigo), fora deste repositório. Modelo e regras: `modelo-teste-oculto.md`.
 
-O agente trabalha só na pasta do Conduit. A pasta de testes ocultos não fica dentro dela e não é aberta no editor durante a execução.
+- **Na execução:** exporte `TESTES_OCULTOS_REPO` (URL do repositório privado, com token só de leitura, guardado fora do repositório). O `avaliar` clona os testes numa pasta temporária, roda e apaga a pasta, e o commit usado fica registrado. Enquanto o agente trabalha, os testes não estão no disco.
+- **Para o A desenvolver os testes:** sem `TESTES_OCULTOS_REPO`, o script usa a pasta local `TESTES_OCULTOS`.
+- **Limitação declarada:** o executor (C) tem acesso de leitura ao repositório e poderia abri-lo. O protocolo o proíbe de abrir o repositório, e ele só repassa ao agente os IDs dos critérios que falharam.
 
 ## Linha de base (uma vez)
 

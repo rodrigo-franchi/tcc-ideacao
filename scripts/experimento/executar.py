@@ -16,15 +16,18 @@ import random
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from base64 import b64encode
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 CONDUIT = Path(os.environ.get("CONDUIT_DIR", RAIZ.parent / "exp" / "conduit-api"))
 OCULTOS = Path(os.environ.get("TESTES_OCULTOS", RAIZ.parent / "exp" / "testes-ocultos"))
+OCULTOS_REPO = os.environ.get("TESTES_OCULTOS_REPO")
 AIDLC_RUNTIME = Path(os.environ.get("AIDLC_RUNTIME", RAIZ.parent / "exp" / "aidlc-runtime" / "runtime" / "copilot"))
 POSTMAN = Path(os.environ.get("POSTMAN_COLLECTION", RAIZ.parent / "exp" / "postman-2024" / "Conduit.postman_collection.json"))
 RESULTADOS = Path(os.environ.get("RESULTADOS", RAIZ / "resultados"))
@@ -215,6 +218,20 @@ def cmd_intervencao(a):
     evento(a.id, f"intervencao_{a.tipo}", nota=a.nota)
 
 
+@contextmanager
+def testes_ocultos():
+    """Com TESTES_OCULTOS_REPO, clona o repositório privado do A só durante a avaliação e apaga a cópia em seguida."""
+    if not OCULTOS_REPO:
+        yield OCULTOS, "local"
+        return
+    tmp = Path(tempfile.mkdtemp(prefix="avaliacao-"))
+    try:
+        sh(["git", "clone", "-q", "--depth", "1", OCULTOS_REPO, str(tmp / "t")])
+        yield tmp / "t", sh(["git", "-C", str(tmp / "t"), "rev-parse", "HEAD"]).stdout.strip()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def avaliar_codigo(id_, nome, n):
     e = estado(id_)
     evento(id_, f"{nome}_inicio", n=n)
@@ -225,7 +242,9 @@ def avaliar_codigo(id_, nome, n):
                "defeitos": "", "asserts": ""}
         evento(id_, nome, **reg)
         return reg, [], log
-    criterios = rodar_hurl(sorted((OCULTOS / e["tarefa"] / e["fase"]).glob("*.hurl")), pasta(id_) / f"hurl-{n}")
+    with testes_ocultos() as (raiz, versao):
+        criterios = rodar_hurl(sorted((raiz / e["tarefa"] / e["fase"]).glob("*.hurl")), pasta(id_) / f"hurl-{n}")
+    evento(id_, f"{nome}_testes", versao=versao)
     falhas_pm, _ = rodar_postman(pasta(id_) / f"postman-{n}.json")
     regressoes = sorted(falhas_pm - set(base["postman_falhas"]))
     falhos = sorted(c for c, (_, f) in criterios.items() if f)
