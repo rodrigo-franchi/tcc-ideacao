@@ -214,28 +214,37 @@ def cmd_intervencao(a):
     evento(a.id, f"intervencao_{a.tipo}", nota=a.nota)
 
 
-def cmd_avaliar(a):
-    e = estado(a.id)
-    n = sum(1 for x in eventos(a.id) if x["evento"] == "avaliacao") + 1
-    evento(a.id, "avaliacao_inicio", n=n)
+def avaliar_codigo(id_, nome, n):
+    e = estado(id_)
+    evento(id_, f"{nome}_inicio", n=n)
     base = json.loads((RESULTADOS / "linha-base" / "linha-base.json").read_text())
     ok, log = subir_api()
     if not ok:
-        evento(a.id, "avaliacao", n=n, aprovado=False, erro="build", criterios_falhos=["BUILD"])
-        print("REPROVADO: a aplicação não compila ou não sobe.\n" + log[-1500:])
-        return
-    criterios = rodar_hurl(sorted((OCULTOS / e["tarefa"] / e["fase"]).glob("*.hurl")),
-                           pasta(a.id) / f"hurl-{n}")
-    falhas_pm, _ = rodar_postman(pasta(a.id) / f"postman-{n}.json")
+        reg = {"n": n, "aprovado": False, "erro": "build", "criterios_falhos": ["BUILD"], "regressoes": "",
+               "defeitos": "", "asserts": ""}
+        evento(id_, nome, **reg)
+        return reg, [], log
+    criterios = rodar_hurl(sorted((OCULTOS / e["tarefa"] / e["fase"]).glob("*.hurl")), pasta(id_) / f"hurl-{n}")
+    falhas_pm, _ = rodar_postman(pasta(id_) / f"postman-{n}.json")
     regressoes = sorted(falhas_pm - set(base["postman_falhas"]))
     falhos = sorted(c for c, (_, f) in criterios.items() if f)
-    aprovado = bool(criterios) and not falhos and not regressoes
-    evento(a.id, "avaliacao", n=n, aprovado=aprovado, criterios_falhos=falhos, regressoes=len(regressoes),
-           defeitos=sum(f for _, f in criterios.values()), asserts=sum(t for t, _ in criterios.values()))
+    reg = {"n": n, "aprovado": bool(criterios) and not falhos and not regressoes, "criterios_falhos": falhos,
+           "regressoes": len(regressoes), "defeitos": sum(f for _, f in criterios.values()),
+           "asserts": sum(t for t, _ in criterios.values())}
+    evento(id_, nome, **reg)
+    return reg, regressoes, ""
+
+
+def cmd_avaliar(a):
+    n = sum(1 for x in eventos(a.id) if x["evento"] == "avaliacao") + 1
+    reg, regressoes, log = avaliar_codigo(a.id, "avaliacao", n)
+    if reg.get("erro"):
+        print("REPROVADO: a aplicação não compila ou não sobe.\n" + log[-1500:])
+        return
     decorrido = minutos(eventos(a.id)[0]["ts"], agora())
-    print(f"{'ACEITO' if aprovado else 'REPROVADO'} (avaliação {n}, {decorrido} min)")
-    if falhos:
-        print("Critérios que falharam (repasse só os IDs ao agente):", ", ".join(falhos))
+    print(f"{'ACEITO' if reg['aprovado'] else 'REPROVADO'} (avaliação {n}, {decorrido} min)")
+    if reg["criterios_falhos"]:
+        print("Critérios que falharam (repasse só os IDs ao agente):", ", ".join(reg["criterios_falhos"]))
     if regressoes:
         print(f"Regressões: {len(regressoes)} asserções que passavam no código original agora falham.")
     if decorrido > TIMEBOX_MIN:
@@ -248,12 +257,14 @@ def cmd_finalizar(a):
     if git("status", "--porcelain"):
         git("commit", "-qm", f"exp: estado final {a.id}")
     final = git("rev-parse", "HEAD")
+    if not any(x["evento"] == "avaliacao" and x["aprovado"] for x in eventos(a.id)):
+        avaliar_codigo(a.id, "avaliacao_final", "final")
     evento(a.id, "fim", commit=final)
     evs = eventos(a.id)
     inicio, fim = evs[0]["ts"], evs[-1]["ts"]
     avaliacoes = [x for x in evs if x["evento"] == "avaliacao"]
     aceite = next((x for x in avaliacoes if x["aprovado"]), None)
-    ultima = avaliacoes[-1] if avaliacoes else {}
+    ultima = aceite or next((x for x in evs if x["evento"] == "avaliacao_final"), {})
     aceite_ts = next((x["ts"] for x in evs if x["evento"] == "avaliacao_inicio" and aceite and x["n"] == aceite["n"]), None)
     lead = minutos(inicio, aceite_ts) if aceite_ts else TIMEBOX_MIN
     estouro = aceite_ts is None or lead > TIMEBOX_MIN
