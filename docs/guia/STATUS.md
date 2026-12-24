@@ -33,7 +33,7 @@
 - [x] Incluir as referências do desenho metodológico na proposta (ajuste do Gate 1).
 - [x] Validar o Conduit com a suíte Hurl do RealWorld (Stage 2, passo 3): régua decidida em 24/12 (Postman 2024 = regressão; Hurl 2026 = fonte dos testes ocultos legados).
 - [ ] Revisar rascunhos de tarefas (A), rubrica (B) e pré-registro (todos) em `docs/protocolo/`.
-- [ ] Escrever os testes ocultos v1/v2 (A) e criar a tag `pre-registro-v1`.
+- [ ] Escrever os testes ocultos v1/v2 (A) no repositório privado `rodrigo-franchi/tcc-testes-ocultos` (criado em 24/12, modelo em `MODELO.md`) e criar a tag `pre-registro-v1`.
 - [ ] Baixar do AVA o template do Stage 2 (projeto de pesquisa).
 - [ ] Registrar nome do avaliador e data exata do Gate 1 na tabela abaixo.
 - [x] Papéis definidos em 24/12: A = Rodrigo, B = Rafael, C = Daniel (ver [README.md](README.md#papéis)).
