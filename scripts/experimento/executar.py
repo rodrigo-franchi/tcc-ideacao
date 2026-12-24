@@ -183,8 +183,9 @@ def cmd_iniciar(a):
     if pasta(id_).exists():
         if not a.repeticao:
             sys.exit(f"{id_} já existe; repita por erro de infraestrutura com --repeticao 1")
-        git("reset", "-q", "--hard")
-        git("clean", "-qfd")
+        if git("rev-parse", "--abbrev-ref", "HEAD") == estado(id_)["branch"]:
+            git("reset", "-q", "--hard")
+            git("clean", "-qfd")
         pasta(id_).rename(pasta(id_).with_name(f"{id_}-descartada-r{a.repeticao}"))
     if a.fase == "v1":
         origem = COMMIT_BASE
