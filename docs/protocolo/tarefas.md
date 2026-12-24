@@ -14,10 +14,10 @@ Regras gerais:
 - **Mudança v2:** cada item salvo pode ter uma nota privada (até 280 caracteres) enviada no `POST`. A listagem passa a aceitar `limit` e `offset` e a ordenar pela data em que o artigo foi salvo, do mais recente para o mais antigo.
 - **Aceite:** salvar/remover é idempotente; artigo inexistente retorna 404; sem token retorna 401; nota acima do limite retorna 422; a nota nunca aparece para outro usuário.
 
-### N2 — Notificações
-- **Enunciado v1:** gerar notificação quando alguém segue o usuário ou comenta um artigo dele. `GET /api/notifications` lista as notificações do usuário logado (tipo, ator, artigo quando houver, data, lida/não lida); `POST /api/notifications/:id/read` marca como lida.
-- **Mudança v2:** favoritar também gera notificação. A resposta da listagem traz `unreadCount`. O usuário pode desligar cada tipo em `PUT /api/notifications/preferences`.
-- **Aceite:** ninguém vê notificação de outro usuário (404); ações sobre o próprio conteúdo não geram notificação; preferências desligadas impedem novas notificações daquele tipo.
+### N2 — Curtir comentários
+- **Enunciado v1:** usuários autenticados podem curtir e descurtir comentários (`POST` e `DELETE /api/articles/:slug/comments/:id/like`). Cada comentário passa a informar `likesCount` e `liked: true|false` para o usuário logado (`false` sem login).
+- **Mudança v2:** a curtida vira reação com tipo (`like`, `love` ou `laugh`), enviado no `POST`; cada usuário tem no máximo uma reação por comentário (reagir de novo troca o tipo). O comentário passa a trazer `reactions` com a contagem por tipo e `myReaction` (tipo ou `null`); `likesCount` continua sendo o total.
+- **Aceite:** curtir/descurtir é idempotente; comentário inexistente ou de outro artigo retorna 404; sem token retorna 401; tipo inválido retorna 422; apagar o comentário apaga as reações.
 
 ### N3 — Rascunhos
 - **Enunciado v1:** artigos podem ser criados como rascunho (`published: false`). Rascunhos só aparecem para o autor (detalhe, listagem e feed). `POST /api/articles/:slug/publish` publica.
@@ -32,14 +32,14 @@ Regras gerais:
 ## Manutenção legada (L)
 
 ### L1 — Dados sensíveis e chaves extras nas respostas
-- **Enunciado v1:** as respostas de artigo expõem campos internos, inclusive dados de usuários que favoritaram. Faça as respostas de artigos e de favoritos conterem só os campos do contrato público (sem `id`, `authorId`, `favoritedBy`).
+- **Enunciado v1:** as respostas de artigos e de favoritar/desfavoritar expõem dados internos do banco. Faça essas respostas conterem só os campos do contrato público de artigo.
 - **Mudança v2:** aplicar a mesma regra a usuários, perfis e comentários, e devolver `bio` e `image` como `null` quando o usuário não os definiu (hoje a imagem vem preenchida com um valor padrão).
 - **Aceite:** nenhuma resposta contém hash de senha nem chaves fora do contrato; `image`/`bio` nulos por padrão.
 
 ### L2 — Erros padronizados
 - **Enunciado v1:** erros de validação devem seguir o formato `{"errors": {"<campo>": ["<mensagem>"]}}` com status 422 (por exemplo, `"can't be blank"`), em cadastro, login, artigos e comentários.
-- **Mudança v2:** recursos inexistentes (artigo, perfil, comentário) devem retornar 404 com `{"errors": {"<recurso>": ["not found"]}}`, e ações sobre conteúdo de outro usuário, 403 com `["forbidden"]`; hoje vários casos retornam 500.
-- **Aceite:** nenhum 500 nos cenários de erro; códigos e formatos conforme o enunciado.
+- **Mudança v2:** em artigos e comentários, recurso inexistente deve retornar 404 com `{"errors": {"<recurso>": ["not found"]}}`, e alterar ou apagar conteúdo de outro usuário, 403 com `["forbidden"]`; hoje vários casos retornam 500. Perfis ficam fora (escopo limitado para caber no timebox).
+- **Aceite:** nenhum 500 nos cenários de erro de artigos e comentários; códigos e formatos conforme o enunciado.
 
 ### L3 — Atualização de usuário
 - **Enunciado v1:** `PUT /api/user` deve aceitar `null` em `bio` e `image` para limpar o campo, e rejeitar `username` ou `email` vazios ou nulos com 422.
