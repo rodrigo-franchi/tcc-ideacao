@@ -42,7 +42,7 @@ Analisar o **processo AI-DLC** aplicado à codificação assistida pelo GitHub C
 ### 3.1 Critérios explícitos e critérios de lacuna
 
 - **Explícito** (`<T>-AC##`): verifica o que o enunciado diz. Define o aceite e os ciclos.
-- **Lacuna** (`<T>-LAC##`): verifica o que o enunciado não diz, mas que um analista razoável perguntaria a partir dele (comportamento em borda, efeito colateral, regra omitida). Nomes de campos e detalhes arbitrários não valem como lacuna. De 2 a 4 por versão.
+- **Lacuna** (`<T>-LAC##`): verifica o que o enunciado não diz, mas que um analista razoável perguntaria a partir dele (comportamento em borda, efeito colateral, regra omitida). Nomes de campos e detalhes arbitrários não valem como lacuna. De 2 a 5 por versão.
 - Cada lacuna tem uma resposta no **gabarito de esclarecimentos** (`<T>/<fase>/esclarecimentos.md` no repositório privado do A), escrito antes da tag. Os enunciados não são alterados para fechar lacunas.
 - Critérios de lacuna não entram no aceite e seus IDs não são repassados ao agente: medem o que a condição cobriu por pergunta ou por decisão própria. Os da v1 são repetidos na v2.
 
