@@ -345,6 +345,8 @@ def cmd_finalizar(a):
     (pasta(a.id) / "estado.json").write_text(json.dumps(e, indent=2))
     saida = RESULTADOS / "execucoes.csv"
     novo = not saida.exists()
+    if not novo and saida.read_text().splitlines()[0] != ",".join(CAMPOS_CSV):
+        sys.exit(f"{saida} tem colunas de outra versão do script; mova o arquivo antes de finalizar.")
     with saida.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=CAMPOS_CSV, extrasaction="ignore")
         if novo:
