@@ -226,12 +226,12 @@ def eh_lacuna(criterio):
 
 
 def contar_asserts(arquivo):
-    """Contagem estática usada quando a API não sobe: cada linha `HTTP` e cada asserção das seções [Asserts]."""
+    """Contagem estática usada quando a API não sobe: cada linha `HTTP` (o Hurl conta versão e status) e cada asserção das seções [Asserts]."""
     total, em_asserts = 0, False
     for linha in arquivo.read_text().splitlines():
         l = linha.strip()
         if l.startswith("HTTP"):
-            total, em_asserts = total + 1, False
+            total, em_asserts = total + 2, False
         elif l.startswith("["):
             em_asserts = l == "[Asserts]"
         elif not l or l.split(" ", 1)[0] in ("GET", "POST", "PUT", "DELETE", "PATCH"):
