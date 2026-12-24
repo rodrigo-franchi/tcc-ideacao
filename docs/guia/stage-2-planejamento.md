@@ -5,13 +5,13 @@
 
 ## Critério de entrada
 
-- [ ] Gate 1 desbloqueado e parecer registrado no STATUS.md.
-- [ ] Cada ajuste pedido no Gate 1 virou um passo abaixo.
+- [x] Gate 1 desbloqueado e parecer registrado no STATUS.md.
+- [x] Cada ajuste pedido no Gate 1 virou um passo abaixo (referências metodológicas no passo 1; escopo sem deploy nos passos 1 e 10; Sonar no passo 8).
 - [ ] Papéis A, B e C definidos.
 
 ## Semana 4 (07/12–13/12) — fundação
 
-1. [ ] **C:** incorporar os ajustes do Gate 1 na proposta (`scripts/conteudo_stage1.py`).
+1. [x] **C:** incorporar os ajustes do Gate 1 na proposta (`scripts/conteudo_stage1.py`): referências metodológicas, escopo só de codificação (Operations e deploy fora), SonarQube para complexidade, defeitos na suíte oculta.
 2. [ ] **C:** criar fork do projeto experimental, rodar a aplicação e os testes existentes; registrar versão do Node, comandos e tempo de execução em `docs/protocolo/ambiente.md`.
 3. [ ] **C:** rodar a suíte externa de API (Hurl) do RealWorld contra o fork. Se não rodar em até 1 dia de esforço, acionar a alternativa (full-stack-fastapi-template) e registrar a decisão.
 4. [ ] **C:** fixar versões: GitHub Copilot (extensão e modelo), AI-DLC (tag/commit do `awslabs/aidlc-workflows`), temperatura/parâmetros quando configuráveis.
@@ -21,7 +21,7 @@
 ## Semana 5 (14/12–20/12) — instrumentos
 
 7. [ ] **A:** escrever os testes de aceitação ocultos de v1 e v2 de cada tarefa, em repositório ou branch privado, sem acesso de C.
-8. [ ] **C:** escrever o script de execução: cria branch a partir do commit-base, registra timestamps (início, cada ciclo de correção, aceite), roda testes ocultos, mede complexidade (lizard) e churn (git diff --stat), grava um CSV por execução. Nenhum token ou credencial pode aparecer nos logs ou no repositório (checklist ético).
+8. [ ] **C:** escrever o script de execução: cria branch a partir do commit-base, registra timestamps (início, cada ciclo de correção, aceite), roda testes ocultos, mede complexidade ciclomática e cognitiva com SonarQube (ferramenta independente, pedida no Gate 1; lizard como verificação cruzada) e churn (git diff --stat), grava um CSV por execução. Nenhum token ou credencial pode aparecer nos logs ou no repositório (checklist ético).
 9. [ ] **C:** definir o sorteio da ordem das condições por tarefa (semente fixa) em `docs/protocolo/ordem.csv`.
 10. [ ] **Todos:** redigir o protocolo de pré-registro em `docs/protocolo/pre-registro.md`: hipóteses H1–H6, métricas, timebox por execução, critério de falha, análise (Wilcoxon pareado, delta de Cliff), regra para dados faltantes.
 11. [ ] **C:** commitar o pré-registro e criar a tag `pre-registro-v1`. A partir daqui, mudanças só via `docs/protocolo/desvios.md`.
@@ -56,7 +56,7 @@ Nada obrigatório. Se sobrar tempo: ler Wohlin et al. (2012), capítulos de amea
 
 - Começar as execuções antes da tag do pré-registro invalida a principal defesa do desenho.
 - Testes ocultos visíveis para quem executa reduzem o rigor; se for inevitável, declarar.
-- Tarefas grandes demais estouram o timebox; mire em 30–90 min de agente por execução.
+- Tarefas grandes demais estouram o timebox; mire em cerca de 30 min de agente por execução (máximo de 45 min), para caber nas cerca de 16 h previstas no Gate 1.
 
 ## Se ficar sozinho
 
