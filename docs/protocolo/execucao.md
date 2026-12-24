@@ -16,7 +16,7 @@ Ficam no repositório privado do A (Rodrigo), fora deste repositório. Modelo e 
 
 - **Na execução:** exporte `TESTES_OCULTOS_REPO=https://github.com/rodrigo-franchi/tcc-testes-ocultos.git` (sem token na URL) e `TESTES_OCULTOS_TOKEN` (token fine-grained só de leitura, guardado fora do repositório). O token vai por um credential helper e nunca aparece em comandos nem logs. O `avaliar` clona os testes numa pasta temporária, roda e apaga a pasta, e o commit usado fica registrado. Enquanto o agente trabalha, os testes não estão no disco.
 - **Para o A desenvolver os testes:** sem `TESTES_OCULTOS_REPO`, o script usa a pasta local `TESTES_OCULTOS`.
-- **Limitação declarada:** o executor (C) tem acesso de leitura ao repositório e poderia abri-lo. O protocolo o proíbe de abrir o repositório, e ele só repassa ao agente os IDs dos critérios que falharam.
+- **Limitação declarada:** o executor (C) conhece o gabarito de esclarecimentos da fase em execução e tem acesso de leitura ao repositório, que poderia abrir. O protocolo o proíbe de abrir o repositório, e ele só repassa ao agente os IDs dos critérios que falharam.
 
 ## Linha de base (uma vez)
 
@@ -30,12 +30,16 @@ python3 $E iniciar --tarefa N4 --condicao controle --fase v1 --executor C   # gr
 # entregar ao agente só o enunciado da fase; ao intervir manualmente:
 python3 $E intervencao --id N4-controle-v1 --tipo inicio --nota "motivo"
 python3 $E intervencao --id N4-controle-v1 --tipo fim
+python3 $E esclarecer --id N4-controle-v1   # se o agente perguntar: mostra o gabarito (terminal separado)
+python3 $E pergunta --id N4-controle-v1 --lacuna N4-LAC02 --texto "pergunta do agente"   # ou --lacuna fora
 python3 $E avaliar --id N4-controle-v1      # quando o agente disser que terminou; repete a cada ciclo
 python3 $E finalizar --id N4-controle-v1 --tokens <se o Copilot informar>
 ```
 
 - `iniciar` cria `exp/<tarefa>-<condicao>-<fase>` a partir do commit-base (v1) ou do estado final da v1 da mesma condição (v2). Na condição `aidlc` da v1, instala o AI-DLC num commit separado, que fica fora do churn.
 - `avaliar` recria o banco, sobe a API, roda os testes ocultos da fase e a regressão Postman, e mostra só os IDs dos critérios que falharam e o número de regressões.
+- `esclarecer` clona o repositório privado temporariamente e mostra só o gabarito da fase; não mostra testes. Responda com o texto literal da lacuna correspondente ou "Decida o que for mais razoável.". Nunca antecipe uma resposta que o agente não pediu.
+- `avaliar` só mostra os critérios explícitos; os de lacuna ficam registrados em `eventos.jsonl` e não são repassados ao agente.
 - `finalizar` commita o estado final e acrescenta uma linha em `resultados/execucoes.csv` com lead time, ciclos, tempo humano, defeitos, regressões, churn, lizard e Sonar.
 - Erro de infraestrutura: repetir com `iniciar ... --repeticao 1`. A pasta anterior é guardada como `-descartada-r1`.
 - Revisão cega: `python3 $E anonimizar` gera `resultados/revisao/R###.diff` sem os arquivos do AI-DLC. O `resultados/mapa-revisao.csv` não vai para o revisor.

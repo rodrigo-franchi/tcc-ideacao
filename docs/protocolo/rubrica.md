@@ -13,3 +13,7 @@ Escala de 1 (muito ruim) a 5 (excelente), com exemplos de âncora:
 | Testes escritos pelo agente | nenhum | cobre o caminho feliz | cobre casos de erro |
 
 Registro: uma linha por execução em `resultados/revisao-cega.csv` (`codigo, criterio, nota, comentario`). Discordâncias acima de 1 ponto entre dois revisores, quando houver dois, são discutidas e registradas.
+
+## Auditoria dos esclarecimentos
+
+Para cada execução, o B confere o log da sessão do agente contra os eventos `pergunta`: toda resposta do executor deve ser o texto literal do gabarito ou "Decida o que for mais razoável.", e nenhuma resposta pode aparecer sem pergunta. Desvios vão para `desvios.md` com o ID da execução. Essa auditoria não é cega quanto à condição, porque o log mostra o AI-DLC.

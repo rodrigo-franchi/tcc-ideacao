@@ -39,3 +39,16 @@ Regras:
 - Cada arquivo cria os próprios dados e usa `{{uid}}` nos nomes, para não depender de outro teste.
 - Teste só o que o enunciado pede. Detalhes que o enunciado não fixa (por exemplo, a ordem dos campos) não viram asserção.
 - Na v2, repita os critérios da v1 que continuam valendo; o que a v2 mudou de propósito sai.
+
+## 3. Critérios de lacuna
+
+Além dos critérios explícitos (`<T>-AC##`), o A modela critérios de lacuna (`<T>-LAC##`, na v2 `<T>-V2-LAC##`): o que o enunciado não diz, mas um analista razoável perguntaria. Para cada lacuna:
+
+| Campo | Exemplo |
+|---|---|
+| ID | N1-LAC01 |
+| Pergunta que a revela | "O que acontece com os salvos quando o artigo é apagado?" |
+| Resposta do gabarito | "O artigo apagado some da lista de salvos." |
+| Teste | apagar artigo salvo; `GET /api/user/bookmarks` retorna 200 sem ele |
+
+A resposta vai para `<T>/<fase>/esclarecimentos.md` (o gabarito que o executor consulta com `executar.py esclarecer`); o teste vai para `<T>/<fase>/<ID>.hurl`. Não valem como lacuna nomes de campos ou decisões arbitrárias que nenhuma pergunta razoável revelaria.

@@ -4,6 +4,8 @@ Uso (ver docs/protocolo/execucao.md):
   executar.py linha-base
   executar.py iniciar --tarefa N1 --condicao aidlc --fase v1 --executor C
   executar.py intervencao --id N1-aidlc-v1 --tipo inicio|fim --nota "..."
+  executar.py esclarecer --id N1-aidlc-v1
+  executar.py pergunta --id N1-aidlc-v1 --lacuna N1-LAC01|fora --texto "..."
   executar.py avaliar --id N1-aidlc-v1
   executar.py finalizar --id N1-aidlc-v1 [--tokens 12345]
   executar.py anonimizar
@@ -42,6 +44,7 @@ EXCLUIR_CHURN = [".aidlc", ".github", "aidlc", "aidlc-docs", ".vscode", "AGENTS.
                  "package-lock.json", "src/prisma/migrations"]
 CAMPOS_CSV = ["id", "tarefa", "tipo", "condicao", "fase", "executor", "inicio", "fim", "lead_time_min",
               "timebox_estourado", "tempo_humano_min", "ciclos", "defeitos_ocultos", "asserts_ocultos",
+              "lacunas_total", "lacunas_aprovadas", "perguntas", "lacunas_perguntadas",
               "regressoes", "churn_adicionadas", "churn_removidas", "churn_linhas", "arquivos_alterados",
               "lizard_ccn_total", "lizard_funcoes", "sonar_complexity", "sonar_cognitive_complexity",
               "sonar_ncloc", "tokens", "commit_final"]
@@ -218,6 +221,24 @@ def cmd_intervencao(a):
     evento(a.id, f"intervencao_{a.tipo}", nota=a.nota)
 
 
+def eh_lacuna(criterio):
+    return "-LAC" in criterio
+
+
+def cmd_esclarecer(a):
+    e = estado(a.id)
+    with testes_ocultos() as (raiz, versao):
+        gabarito = raiz / e["tarefa"] / e["fase"] / "esclarecimentos.md"
+        texto = gabarito.read_text() if gabarito.exists() else "Sem gabarito para esta fase."
+    evento(a.id, "gabarito_consultado", versao=versao)
+    print(texto)
+    print("\nPergunta fora do gabarito: responda só \"Decida o que for mais razoável.\"")
+
+
+def cmd_pergunta(a):
+    evento(a.id, "pergunta", lacuna=a.lacuna, texto=a.texto)
+
+
 @contextmanager
 def testes_ocultos():
     """Com TESTES_OCULTOS_REPO, clona o repositório privado do A só durante a avaliação e apaga a cópia em seguida."""
@@ -241,7 +262,7 @@ def avaliar_codigo(id_, nome, n):
     ok, log = subir_api()
     if not ok:
         reg = {"n": n, "aprovado": False, "erro": "build", "criterios_falhos": ["BUILD"], "regressoes": "",
-               "defeitos": "", "asserts": ""}
+               "defeitos": "", "asserts": "", "lacunas_total": "", "lacunas_aprovadas": ""}
         evento(id_, nome, **reg)
         return reg, [], log
     with testes_ocultos() as (raiz, versao):
@@ -249,10 +270,14 @@ def avaliar_codigo(id_, nome, n):
     evento(id_, f"{nome}_testes", versao=versao)
     falhas_pm, _ = rodar_postman(pasta(id_) / f"postman-{n}.json")
     regressoes = sorted(falhas_pm - set(base["postman_falhas"]))
-    falhos = sorted(c for c, (_, f) in criterios.items() if f)
-    reg = {"n": n, "aprovado": bool(criterios) and not falhos and not regressoes, "criterios_falhos": falhos,
-           "regressoes": len(regressoes), "defeitos": sum(f for _, f in criterios.values()),
-           "asserts": sum(t for t, _ in criterios.values())}
+    explicitos = {c: v for c, v in criterios.items() if not eh_lacuna(c)}
+    lacunas = {c: v for c, v in criterios.items() if eh_lacuna(c)}
+    falhos = sorted(c for c, (_, f) in explicitos.items() if f)
+    reg = {"n": n, "aprovado": bool(explicitos) and not falhos and not regressoes, "criterios_falhos": falhos,
+           "regressoes": len(regressoes), "defeitos": sum(f for _, f in explicitos.values()),
+           "asserts": sum(t for t, _ in explicitos.values()), "lacunas_total": len(lacunas),
+           "lacunas_aprovadas": sum(1 for _, f in lacunas.values() if not f),
+           "lacunas_falhas": sorted(c for c, (_, f) in lacunas.items() if f)}
     evento(id_, nome, **reg)
     return reg, regressoes, ""
 
@@ -296,6 +321,7 @@ def cmd_finalizar(a):
             aberto = x["ts"]
         elif x["evento"] == "intervencao_fim" and aberto:
             humano, aberto = humano + minutos(aberto, x["ts"]), None
+    perguntas = [x for x in evs if x["evento"] == "pergunta"]
     numstat = git("diff", "--numstat", e["partida"], final, "--", ".", *[f":(exclude){p}" for p in EXCLUIR_CHURN])
     adic = remov = arquivos = 0
     for l in numstat.splitlines():
@@ -309,6 +335,8 @@ def cmd_finalizar(a):
              "timebox_estourado": estouro, "tempo_humano_min": round(humano, 2),
              "ciclos": len([x for x in avaliacoes if not x["aprovado"]]),
              "defeitos_ocultos": ultima.get("defeitos", ""), "asserts_ocultos": ultima.get("asserts", ""),
+             "lacunas_total": ultima.get("lacunas_total", ""), "lacunas_aprovadas": ultima.get("lacunas_aprovadas", ""),
+             "perguntas": len(perguntas), "lacunas_perguntadas": len({x["lacuna"] for x in perguntas if x["lacuna"] != "fora"}),
              "regressoes": ultima.get("regressoes", ""), "churn_adicionadas": adic, "churn_removidas": remov,
              "churn_linhas": adic + remov, "arquivos_alterados": arquivos, "lizard_ccn_total": ccn,
              "lizard_funcoes": funcoes, "tokens": a.tokens or "", "commit_final": final,
@@ -369,6 +397,14 @@ def main():
     h.add_argument("--tipo", choices=["inicio", "fim"], required=True)
     h.add_argument("--nota", default="")
     h.set_defaults(f=cmd_intervencao)
+    g = s.add_parser("esclarecer")
+    g.add_argument("--id", required=True)
+    g.set_defaults(f=cmd_esclarecer)
+    q = s.add_parser("pergunta")
+    q.add_argument("--id", required=True)
+    q.add_argument("--lacuna", required=True, help="ID da lacuna do gabarito, ou 'fora'")
+    q.add_argument("--texto", default="")
+    q.set_defaults(f=cmd_pergunta)
     v = s.add_parser("avaliar")
     v.add_argument("--id", required=True)
     v.set_defaults(f=cmd_avaliar)
