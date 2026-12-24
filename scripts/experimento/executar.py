@@ -308,23 +308,27 @@ def cmd_anonimizar(a):
     destino = RESULTADOS / "revisao"
     destino.mkdir(parents=True, exist_ok=True)
     arquivo_mapa = RESULTADOS / "mapa-revisao.csv"
-    mapa = {}
+    linhas = []
     if arquivo_mapa.exists():
         with arquivo_mapa.open() as f:
-            mapa = {l["id"]: l["codigo"] for l in csv.DictReader(f)}
+            linhas = list(csv.DictReader(f))
     ids = sorted(p.name for p in (RESULTADOS / "execucoes").iterdir() if "commit_final" in estado(p.name))
-    rng = random.Random(a.semente + len(mapa))
-    livres = [c for c in range(100, 1000) if f"R{c}" not in mapa.values()]
-    novos = [i for i in ids if i not in mapa]
+    vigentes = {(l["id"], l["commit"]) for l in linhas}
+    novos = [i for i in ids if (i, estado(i)["commit_final"]) not in vigentes]
+    for l in linhas:
+        if l["id"] in novos:
+            l["id"] += "-descartada"
+    rng = random.Random(a.semente + len(linhas))
+    livres = [c for c in range(100, 1000) if f"R{c}" not in {l["codigo"] for l in linhas}]
     for id_, cod in zip(novos, rng.sample(livres, len(novos))):
-        mapa[id_] = f"R{cod}"
         e = estado(id_)
+        linhas.append({"codigo": f"R{cod}", "id": id_, "commit": e["commit_final"]})
         diff = git("diff", e["partida"], e["commit_final"], "--", ".", *[f":(exclude){p}" for p in EXCLUIR_CHURN])
-        (destino / f"{mapa[id_]}.diff").write_text(diff + "\n")
+        (destino / f"R{cod}.diff").write_text(diff + "\n")
     with arquivo_mapa.open("w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["codigo", "id"])
-        w.writerows((cod, id_) for id_, cod in mapa.items())
+        w = csv.DictWriter(f, fieldnames=["codigo", "id", "commit"])
+        w.writeheader()
+        w.writerows(linhas)
     print(f"{len(novos)} diffs novos em {destino}; o mapa fica em {arquivo_mapa} e não vai para o revisor.")
 
 
