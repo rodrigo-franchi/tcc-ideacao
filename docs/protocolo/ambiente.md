@@ -46,6 +46,21 @@ Tempo: `npm ci` + Prisma + testes nativos em 16 s; a API responde em menos de 1 
   - códigos de status (por exemplo, 500 para slug/perfil inexistente onde a spec exige 404, e 200 onde exige 201);
   - paginação e listagem de tags.
 
-## Decisão pendente
+## Decisão: régua de testes (24/12/2026, aprovada pelo Rodrigo)
 
-Ver a mensagem ao grupo: qual suíte vira a régua externa do experimento.
+- **Regressão:** a coleção Postman da época do código (spec `a0767b8`) é a régua de "nada quebrou". A linha de base são 309/311 asserções; uma execução não pode terminar com menos asserções aprovadas do que isso.
+- **Tarefas legadas:** saem das divergências entre o código de 2024 e a suíte Hurl de 2026. Os testes ocultos dessas tarefas são escritos pelo integrante A a partir dos arquivos Hurl.
+- **Fallback:** a troca para o `full-stack-fastapi-template` não é necessária, porque a suíte roda; o que falha é o código.
+- **Ameaça:** os arquivos Hurl são públicos. O agente roda sem busca na web e o enunciado não cita a suíte.
+
+## Versões fixadas
+
+| Item | Versão | Situação |
+|---|---|---|
+| AI-DLC (`awslabs/aidlc-workflows`) | `v2.12.0`, commit `a278ff752ef08068e491adaebd191767e4e203d9` (09/12/2026), runtime `aidlc-copy-runtime-2.12.0.tar.gz`, harness `copilot` | fixada |
+| GitHub Copilot CLI | ≥ 1.0.74 (mínimo exigido pelo AI-DLC) | registrar `copilot --version` no piloto |
+| VS Code (se usado) | ≥ 1.130 | registrar `code --version` no piloto |
+| Modelo | o mesmo nas duas condições | escolher no piloto e registrar o identificador exato |
+| Temperatura | não configurável no Copilot | registrar como "padrão do produto" |
+| Hurl | 8.1.0 | fixada |
+| newman | `postman/newman:6-alpine@sha256:d9b5e780ead0…` | fixada |
