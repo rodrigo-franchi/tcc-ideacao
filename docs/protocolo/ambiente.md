@@ -15,7 +15,7 @@ Registro do passo 2 e 3 do Stage 2 (24/12/2026). Tudo roda em contêineres, para
 ## Como subir
 
 ```bash
-docker run -d --name conduit-db -e POSTGRES_PASSWORD=conduit -e POSTGRES_DB=conduit -p 5432:5432 postgres:16-alpine
+docker run -d --name conduit-db -e POSTGRES_PASSWORD=conduit -e POSTGRES_DB=conduit -p 127.0.0.1:5432:5432 postgres:16-alpine
 export DATABASE_URL=postgresql://postgres:conduit@localhost:5432/conduit JWT_SECRET=dev-only
 docker run --rm --network host -v $PWD:/app -w /app -e DATABASE_URL -e JWT_SECRET node:20-bookworm \
   bash -c "npm ci && npx prisma generate && npx prisma migrate deploy"
@@ -23,7 +23,7 @@ docker run -d --name conduit-api --network host -v $PWD:/app -w /app -e DATABASE
   -e NODE_ENV=development -e PORT=3000 node:20-bookworm npx nx serve api
 ```
 
-`JWT_SECRET` e a senha do banco são valores locais de teste, não credenciais reais.
+`JWT_SECRET` e a senha do banco são valores locais de teste, não credenciais reais; o banco só escuta em `127.0.0.1`, para não ficar exposto na rede.
 
 Tempo: `npm ci` + Prisma + testes nativos em 16 s; a API responde em menos de 1 min.
 
