@@ -59,6 +59,7 @@ Analisar o **processo AI-DLC** aplicado à codificação assistida pelo GitHub C
 
 - **Timebox:** 45 min de relógio por execução (média esperada de 30 min; cerca de 16 h no total).
 - **Falha:** estourar o timebox sem aceite. A execução é registrada como falha, com `lead_time_min = 45` (censurado) e os defeitos do estado final; a v2 parte desse estado final.
+- **API que não sobe no estado final** (não compila, migração falha ou não responde em 3 min): sem aceite; todos os critérios explícitos e de lacuna da fase contam como falhos (`defeitos_ocultos` = total de asserções dos critérios explícitos, por contagem estática dos arquivos Hurl) e `lead_time_min = 45`. A v2 parte desse estado; a análise é repetida sem esses pares como sensibilidade.
 - **Erro de infraestrutura** (queda do serviço do Copilot, limite de uso, falha do Docker): a execução é repetida uma vez desde o início, com o ocorrido registrado. Nenhuma execução é descartada sem registro.
 
 ## 6. Ordem e executores

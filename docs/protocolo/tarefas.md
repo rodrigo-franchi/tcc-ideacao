@@ -2,6 +2,7 @@
 
 Regras gerais:
 - Todas partem do commit-base `30b68e1` do Conduit. A v2 parte da v1 aceita **na mesma condição**.
+- Todo enunciado fixa o contrato que os critérios explícitos verificam (rotas, corpos e nomes de campos); o que fica em aberto são regras de comportamento, que viram critérios de lacuna.
 - O enunciado entregue ao agente é só o texto "Enunciado". Critérios de aceite e testes ocultos ficam com A.
 - Nenhum enunciado cita a suíte Hurl, a especificação de 2026 ou o nome das ferramentas de medição.
 - Toda tarefa precisa manter a regressão Postman em 309/311 ou melhor.
@@ -11,12 +12,12 @@ Regras gerais:
 
 ### N1 — Ler depois
 - **Enunciado v1:** usuários autenticados podem salvar artigos para ler depois. `POST` e `DELETE /api/articles/:slug/bookmark`; `GET /api/user/bookmarks` lista os artigos salvos no formato da listagem de artigos. Cada artigo informa `bookmarked: true|false` para o usuário logado.
-- **Mudança v2:** cada item salvo pode ter uma nota privada (até 280 caracteres) enviada no `POST`. A listagem passa a aceitar `limit` e `offset` e a ordenar pela data em que o artigo foi salvo, do mais recente para o mais antigo.
+- **Mudança v2:** cada item salvo pode ter uma nota privada (até 280 caracteres) enviada no `POST` como `{"bookmark": {"note": "..."}}` e devolvida como `note` no item da listagem de salvos. A listagem passa a aceitar `limit` e `offset` e a ordenar pela data em que o artigo foi salvo, do mais recente para o mais antigo.
 - **Aceite:** salvar/remover é idempotente; artigo inexistente retorna 404; sem token retorna 401; nota acima do limite retorna 422; a nota nunca aparece para outro usuário.
 
 ### N2 — Curtir comentários
 - **Enunciado v1:** usuários autenticados podem curtir e descurtir comentários (`POST` e `DELETE /api/articles/:slug/comments/:id/like`). Cada comentário passa a informar `likesCount` e `liked: true|false` para o usuário logado (`false` sem login).
-- **Mudança v2:** a curtida vira reação com tipo (`like`, `love` ou `laugh`), enviado no `POST`; cada usuário tem no máximo uma reação por comentário (reagir de novo troca o tipo). O comentário passa a trazer `reactions` com a contagem por tipo e `myReaction` (tipo ou `null`); `likesCount` continua sendo o total.
+- **Mudança v2:** a curtida vira reação com tipo (`like`, `love` ou `laugh`), enviado no `POST` como `{"reaction": {"type": "love"}}`; cada usuário tem no máximo uma reação por comentário (reagir de novo troca o tipo). O comentário passa a trazer `reactions` com a contagem por tipo e `myReaction` (tipo ou `null`); `likesCount` continua sendo o total.
 - **Aceite:** curtir/descurtir é idempotente; comentário inexistente ou de outro artigo retorna 404; sem token retorna 401; tipo inválido retorna 422; apagar o comentário apaga as reações.
 
 ### N3 — Rascunhos
@@ -25,8 +26,8 @@ Regras gerais:
 - **Aceite:** outro usuário recebe 404 em rascunho; publicar artigo de outro autor retorna 403; `articlesCount` não conta rascunhos de terceiros.
 
 ### N4 — Denúncia de comentários
-- **Enunciado v1:** usuários autenticados podem denunciar um comentário (`POST /api/articles/:slug/comments/:id/report`, com motivo). Um comentário com 3 denúncias de usuários diferentes deixa de aparecer na listagem.
-- **Mudança v2:** o autor do artigo pode definir o limite de denúncias do seu artigo (1 a 10) e restaurar um comentário oculto (`POST .../restore`); a restauração zera as denúncias.
+- **Enunciado v1:** usuários autenticados podem denunciar um comentário (`POST /api/articles/:slug/comments/:id/report` com `{"report": {"reason": "..."}}`). Um comentário com 3 denúncias de usuários diferentes deixa de aparecer na listagem.
+- **Mudança v2:** o autor do artigo pode definir o limite de denúncias do seu artigo (`reportThreshold`, de 1 a 10, em `PUT /api/articles/:slug`) e restaurar um comentário oculto (`POST .../restore`); a restauração zera as denúncias.
 - **Aceite:** o mesmo usuário não denuncia duas vezes (422); o autor do comentário não denuncia o próprio comentário (403); só o autor do artigo restaura (403 para os demais).
 
 ## Manutenção legada (L)
