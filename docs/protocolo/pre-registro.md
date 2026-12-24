@@ -26,7 +26,7 @@ Analisar o **processo AI-DLC** aplicado à codificação assistida pelo GitHub C
 
 | Métrica | Definição operacional | Fonte |
 |---|---|---|
-| `lead_time_min` | do evento `inicio` ao evento `aceite` (ou ao fim do timebox) | `eventos.jsonl` gravado pelo script; conferido com o log da sessão do agente e o histórico do git |
+| `lead_time_min` | do evento `inicio` ao início da avaliação aprovada, ou seja, o momento em que o agente entregou a versão aceita; o tempo da própria avaliação não conta. Aceite entregue depois de 45 min = falha (timebox) | `eventos.jsonl` gravado pelo script; conferido com o log da sessão do agente e o histórico do git |
 | `tempo_humano_min` | soma dos intervalos registrados como intervenção humana | `eventos.jsonl` |
 | `ciclos` | número de avaliações com reprovação antes do aceite | `eventos.jsonl` |
 | `churn_linhas` | linhas adicionadas + removidas em relação ao ponto de partida da fase, sem arquivos do AI-DLC, lockfiles e migrações geradas | `git diff --numstat` |
