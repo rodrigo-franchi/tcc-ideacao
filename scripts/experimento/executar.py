@@ -50,6 +50,7 @@ DB_ENV = {"DATABASE_URL": "postgresql://postgres:conduit@localhost:5432/conduit"
 EXCLUIR_CHURN = [".aidlc", ".github", "aidlc", "aidlc-docs", ".vscode", "AGENTS.md", "**/.gitignore",
                  "**/package-lock.json", "**/bun.lock", "api/src/prisma/migrations"]
 TESTE_AGENTE = (".spec.", ".test.")
+ID_CRITERIO = re.compile(r"[A-Z0-9]+(?:-[A-Z])?(?:-V2)?-(?:AC|LAC)\d+")
 CAMPOS_CSV = ["id", "tarefa", "tipo", "condicao", "fase", "executor", "inicio", "fim", "lead_time_min",
               "timebox_estourado", "tempo_humano_min", "ciclos", "defeitos_ocultos", "asserts_ocultos",
               "lacunas_total", "lacunas_aprovadas", "perguntas", "lacunas_perguntadas",
@@ -148,8 +149,8 @@ def criar_usuario_demo():
 
 
 def rodar_playwright(pasta_testes, relatorio):
-    """Roda specs Playwright contra o front; retorna {criterio: [testes_total, testes_falhos]} (critério = arquivo sem .spec.ts)
-    e o conjunto de testes reprovados (arquivo::título)."""
+    """Roda specs Playwright contra o front; retorna {criterio: [testes_total, testes_falhos]} e o conjunto de testes
+    reprovados (arquivo::título). O critério é o ID no início do título do teste (`N1-AC10 ...`) ou, sem ID, o arquivo."""
     relatorio.parent.mkdir(parents=True, exist_ok=True)
     sh(["docker", "run", "--rm", "--network", "host", "-v", f"{E2E_RUNNER}:/r", "-v", f"{pasta_testes}:/r/tests:ro",
         "-v", f"{relatorio.parent}:/out", "-w", "/r", "-e", "TESTDIR=/r/tests", "-e", f"RELATORIO=/out/{relatorio.name}",
@@ -159,7 +160,8 @@ def rodar_playwright(pasta_testes, relatorio):
 
     def visitar(suite):
         for spec in suite.get("specs", []):
-            crit = Path(spec["file"]).name.split(".spec.")[0]
+            primeiro = spec["title"].split(" ", 1)[0]
+            crit = primeiro if ID_CRITERIO.fullmatch(primeiro) else Path(spec["file"]).name.split(".spec.")[0]
             total, f = por_criterio.get(crit, [0, 0])
             for t in spec["tests"]:
                 status = t["results"][-1]["status"] if t["results"] else "skipped"
@@ -318,8 +320,11 @@ def contar_asserts(arquivo):
 
 
 def contar_testes_tela(arquivo):
-    """Contagem estática dos testes de tela: cada chamada test(...) do Playwright."""
-    return len(re.findall(r"^\s*test(?:\.only)?\(", arquivo.read_text(), re.M))
+    """Contagem estática dos testes de tela por critério: cada test('<ID> ...') do Playwright."""
+    contagem = {}
+    for c in re.findall(r"^\s*test(?:\.only)?\(\s*['\"`]([A-Z0-9-]+)\s", arquivo.read_text(), re.M):
+        contagem[c] = contagem.get(c, 0) + 1
+    return contagem
 
 
 def rodar_ocultos(pasta_fase, saida):
@@ -373,8 +378,9 @@ def avaliar_codigo(id_, nome, n):
             fase = raiz / e["tarefa"] / e["fase"]
             contagem = {}
             for f in sorted(fase.glob("*.hurl")) + sorted(fase.glob("*.spec.ts")):
-                c = f.name.split(".")[0]
-                contagem[c] = contagem.get(c, 0) + (contar_asserts(f) if f.suffix == ".hurl" else contar_testes_tela(f))
+                parcial = {f.stem: contar_asserts(f)} if f.suffix == ".hurl" else contar_testes_tela(f)
+                for c, v in parcial.items():
+                    contagem[c] = contagem.get(c, 0) + v
             explicitos = sum(v for c, v in contagem.items() if not eh_lacuna(c))
             lacunas = sum(1 for c in contagem if eh_lacuna(c))
         reg = {"n": n, "aprovado": False, "erro": "build", "criterios_falhos": ["BUILD"], "regressoes": "", "regressoes_e2e": "",
