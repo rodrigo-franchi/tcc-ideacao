@@ -39,7 +39,7 @@ Analisar o **processo AI-DLC** aplicado à codificação assistida pelo GitHub C
 | `perguntas`, `lacunas_perguntadas` | perguntas do agente ao executor; lacunas distintas do gabarito que elas cobriram | `eventos.jsonl` (`pergunta`) |
 | `regressoes` | asserções Postman aprovadas na linha de base (309) que falham no estado final | newman |
 | `regressoes_e2e` | testes da suíte E2E RealWorld aprovados nas duas rodadas da linha de base que falham no estado final (os instáveis ficam fora) | Playwright |
-| `testes_agente` | casos de teste automatizado (`it(`/`test(` em arquivos `.spec.*`/`.test.*`) adicionados pelo agente em `api/` e `web/` | `git diff` |
+| `testes_agente` | saldo de casos de teste automatizado (`it(`/`test(` em arquivos `.spec.*`/`.test.*`) adicionados menos removidos pelo agente em `api/` e `web/`; renomear ou substituir um teste não conta | `git diff` |
 | `tokens` | quando o Copilot informar | log da sessão |
 
 ### 3.1 Critérios explícitos e critérios de lacuna
