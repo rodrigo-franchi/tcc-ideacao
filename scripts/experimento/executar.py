@@ -265,6 +265,8 @@ def cmd_linha_base(_):
         sys.exit(log)
     falhas, total = rodar_postman(RESULTADOS / "linha-base" / "postman.json")
     e2e = [rodar_playwright(E2E_SUITE, RESULTADOS / "linha-base" / f"e2e-{i}.json") for i in (1, 2)]
+    if any(x.startswith("<") for _, f in e2e for x in f):
+        sys.exit("A suíte E2E não rodou na linha de base (relatório ausente ou erro de carga).")
     e2e_falhas = sorted(e2e[0][1] | e2e[1][1])
     e2e_instaveis = sorted(e2e[0][1] ^ e2e[1][1])
     ccn, funcoes = medir_lizard()
