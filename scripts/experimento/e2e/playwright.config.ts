@@ -7,6 +7,7 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 15_000,
+  outputDir: process.env.SAIDA || '/tmp/pw-saida',
   reporter: [['json', { outputFile: process.env.RELATORIO || 'relatorio.json' }]],
   use: {
     baseURL: process.env.WEB_URL || 'http://localhost:8080',
