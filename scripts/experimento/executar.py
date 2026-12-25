@@ -119,8 +119,10 @@ def subir_api():
 def subir_web():
     sh(["docker", "rm", "-f", "conduit-web"], check=False)
     sh(["docker", "run", "-d", "--name", "conduit-web", "--network", "host", "-v", f"{WEB}:/app", "-w", "/app", PW_IMG,
-        "bash", "-c", "npm i -g bun@1 >/dev/null 2>&1 && bun install && bun run serve --host 127.0.0.1 --port 8080 --strictPort"])
+        "bash", "-c", "npm i -g bun@1 >/dev/null 2>&1 && bun install && bun run build && bun run serve --host 127.0.0.1 --port 8080 --strictPort"])
     for _ in range(90):
+        if sh(["docker", "inspect", "-f", "{{.State.Running}}", "conduit-web"], check=False).stdout.strip() != "true":
+            break
         try:
             urllib.request.urlopen(WEB_URL, timeout=2)
             return True, ""
@@ -175,8 +177,13 @@ def rodar_playwright(pasta_testes, relatorio):
         for filho in suite.get("suites", []):
             visitar(filho)
 
-    for suite in json.loads(relatorio.read_text()).get("suites", []):
+    if not relatorio.exists():
+        return por_criterio, {"<relatorio-ausente>"}
+    dados = json.loads(relatorio.read_text())
+    for suite in dados.get("suites", []):
         visitar(suite)
+    if dados.get("errors"):
+        falhos.add("<erro-de-carga>")
     return por_criterio, falhos
 
 
@@ -215,9 +222,15 @@ def rodar_postman(relatorio):
 
 
 def medir_lizard():
-    saida = sh([sys.executable, "-m", "lizard", "-l", "typescript", "-l", "javascript", "-l", "vue", "--csv",
-                "-x", "*/migrations/*", "-x", "*/node_modules/*", "-x", "*.spec.*", "-x", "*.test.*",
-                str(API / "src"), str(WEB / "src")], check=False).stdout
+    """O lizard não mede o <script> de arquivos .vue; ele é extraído para .js numa pasta temporária."""
+    with tempfile.TemporaryDirectory() as vue_js:
+        for i, f in enumerate(sorted((WEB / "src").rglob("*.vue"))):
+            blocos = re.findall(r"<script[^>]*>(.*?)</script>", f.read_text(), re.S)
+            if blocos:
+                (Path(vue_js) / f"{i:03d}-{f.stem}.js").write_text("\n".join(blocos))
+        saida = sh([sys.executable, "-m", "lizard", "-l", "typescript", "-l", "javascript", "--csv",
+                    "-x", "*/migrations/*", "-x", "*/node_modules/*", "-x", "*.spec.*", "-x", "*.test.*",
+                    str(API / "src"), str(WEB / "src"), vue_js], check=False).stdout
     linhas = [l for l in csv.reader(saida.splitlines()) if len(l) > 1 and l[1].isdigit()]
     return sum(int(l[1]) for l in linhas), len(linhas)
 
@@ -330,8 +343,14 @@ def contar_testes_tela(arquivo):
 def rodar_ocultos(pasta_fase, saida):
     """Hurl (API) e Playwright (tela) da fase, somados por critério: {criterio: [verificacoes, falhas]}."""
     criterios = rodar_hurl(sorted(pasta_fase.glob("*.hurl")), saida / "hurl")
-    if list(pasta_fase.glob("*.spec.ts")):
+    specs = sorted(pasta_fase.glob("*.spec.ts"))
+    if specs:
         tela, _ = rodar_playwright(pasta_fase, saida / "tela.json")
+        for spec in specs:
+            for c, esperado in contar_testes_tela(spec).items():
+                t, f = tela.get(c, [0, 0])
+                if t < esperado:
+                    tela[c] = [esperado, f + esperado - t]
         for c, (t, f) in tela.items():
             atual = criterios.get(c, [0, 0])
             criterios[c] = [atual[0] + t, atual[1] + f]
@@ -460,6 +479,8 @@ def cmd_finalizar(a):
     for bloco in git("diff", "-U0", e["partida"], final, "--", "api", "web").split("diff --git ")[1:]:
         if any(t in bloco.split("\n", 1)[0] for t in TESTE_AGENTE):
             testes_agente += len(re.findall(r"^\+\s*(?:it|test)(?:\.\w+)?\(", bloco, re.M))
+            testes_agente -= len(re.findall(r"^-\s*(?:it|test)(?:\.\w+)?\(", bloco, re.M))
+    testes_agente = max(testes_agente, 0)
     ccn, funcoes = medir_lizard()
     linha = {"id": a.id, "tarefa": e["tarefa"], "tipo": e["tipo"], "condicao": e["condicao"], "fase": e["fase"],
              "executor": e["executor"], "inicio": inicio, "fim": fim, "lead_time_min": min(lead, TIMEBOX_MIN),
