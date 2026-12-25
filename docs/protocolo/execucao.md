@@ -21,7 +21,7 @@ Ficam no repositório privado do A (Rodrigo), fora deste repositório. Modelo e 
 
 ## Linha de base (uma vez)
 
-`python3 scripts/experimento/executar.py linha-base` mede o commit-base e grava `resultados/linha-base/linha-base.json`: Postman, duas rodadas da suíte E2E (falhas e testes instáveis ficam fora da regressão), lizard e Sonar em `api/src` e `web/src`. Os números da versão só API (Postman 309/311, lizard CCN 161, Sonar 148/88) serão substituídos na nova linha de base.
+`python3 scripts/experimento/executar.py linha-base` mede o commit-base e grava `resultados/linha-base/linha-base.json`: Postman, duas rodadas da suíte E2E (falhas e testes instáveis ficam fora da regressão), lizard e Sonar em `api/src` e `web/src`. Os números da versão só API (Postman 309/311, lizard CCN 161, Sonar 148/88) serão substituídos na nova linha de base. Medição prévia da E2E (25/12/2026, API e front nos commits do código-base, `API_BASE` local): 94/124 nas duas rodadas, mesmas 30 falhas, nenhum teste instável; as falhas se concentram em tratamento de erros (12), campos nulos (8) e erros ao buscar usuário (5), que as tarefas L tocam.
 
 ## Uma execução
 
