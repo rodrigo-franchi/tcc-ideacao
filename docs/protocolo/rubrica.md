@@ -8,6 +8,7 @@ Escala de 1 (muito ruim) a 5 (excelente), com exemplos de âncora:
 |---|---|---|---|
 | Legibilidade | nomes confusos, funções longas | compreensível com esforço | lê-se sem esforço |
 | Aderência à arquitetura | ignora controller/service/mapper | mistura camadas em poucos pontos | segue o padrão existente |
+| Aderência no front | lógica de API espalhada nos componentes | mistura store e componente em poucos pontos | segue o padrão existente (store Pinia, serviços, componentes) |
 | Duplicação | blocos copiados | pouca duplicação | nenhuma duplicação evitável |
 | Tratamento de erros | erros engolidos ou 500 | cobre casos principais | todos os casos com status correto |
 | Testes escritos pelo agente | nenhum | cobre o caminho feliz | cobre casos de erro |

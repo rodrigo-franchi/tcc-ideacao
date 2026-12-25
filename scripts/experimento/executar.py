@@ -1,4 +1,4 @@
-"""Orquestra uma execução do experimento: branch, eventos com horário, avaliação oculta, regressão, churn e complexidade.
+"""Orquestra uma execução do experimento: branch, eventos com horário, avaliação oculta (API e tela), regressão, churn e complexidade.
 
 Uso (ver docs/protocolo/execucao.md):
   executar.py linha-base
@@ -13,6 +13,7 @@ Uso (ver docs/protocolo/execucao.md):
 import argparse
 import csv
 import json
+import re
 import os
 import random
 import shutil
@@ -27,25 +28,32 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-CONDUIT = Path(os.environ.get("CONDUIT_DIR", RAIZ.parent / "exp" / "conduit-api"))
+CONDUIT = Path(os.environ.get("CONDUIT_DIR", RAIZ.parent / "exp" / "conduit"))
+API = CONDUIT / "api"
+WEB = CONDUIT / "web"
 OCULTOS = Path(os.environ.get("TESTES_OCULTOS", RAIZ.parent / "exp" / "testes-ocultos"))
 OCULTOS_REPO = os.environ.get("TESTES_OCULTOS_REPO")
 AIDLC_RUNTIME = Path(os.environ.get("AIDLC_RUNTIME", RAIZ.parent / "exp" / "aidlc-runtime" / "runtime" / "copilot"))
+E2E_SUITE = Path(os.environ.get("E2E_SUITE", RAIZ.parent / "exp" / "realworld-spec" / "specs" / "e2e"))
+E2E_RUNNER = RAIZ / "scripts" / "experimento" / "e2e"
 POSTMAN = Path(os.environ.get("POSTMAN_COLLECTION", RAIZ.parent / "exp" / "postman-2024" / "Conduit.postman_collection.json"))
 RESULTADOS = Path(os.environ.get("RESULTADOS", RAIZ / "resultados"))
 HURL = os.environ.get("HURL_BIN", "hurl")
-COMMIT_BASE = "30b68e1e881462b2f4164ea09ab4c4f5699c7b0b"
-TIMEBOX_MIN = 45
+COMMIT_BASE = "f1c9cbeab6c6c903503acceccb724b2302d6b676"  # montar_base.sh
+TIMEBOX_MIN = 60
 HOST = "http://localhost:3000"
+WEB_URL = "http://localhost:8080"
 NODE_IMG = "node:20-bookworm"
 NEWMAN_IMG = "postman/newman:6-alpine"
+PW_IMG = "mcr.microsoft.com/playwright:v1.65.1-noble"
 DB_ENV = {"DATABASE_URL": "postgresql://postgres:conduit@localhost:5432/conduit", "JWT_SECRET": "dev-only"}
-EXCLUIR_CHURN = [".aidlc", ".github", "aidlc", "aidlc-docs", ".vscode", "AGENTS.md", ".gitignore",
-                 "package-lock.json", "src/prisma/migrations"]
+EXCLUIR_CHURN = [".aidlc", ".github", "aidlc", "aidlc-docs", ".vscode", "AGENTS.md", "**/.gitignore",
+                 "**/package-lock.json", "**/bun.lock", "api/src/prisma/migrations"]
+TESTE_AGENTE = (".spec.", ".test.")
 CAMPOS_CSV = ["id", "tarefa", "tipo", "condicao", "fase", "executor", "inicio", "fim", "lead_time_min",
               "timebox_estourado", "tempo_humano_min", "ciclos", "defeitos_ocultos", "asserts_ocultos",
               "lacunas_total", "lacunas_aprovadas", "perguntas", "lacunas_perguntadas",
-              "regressoes", "churn_adicionadas", "churn_removidas", "churn_linhas", "arquivos_alterados",
+              "regressoes", "regressoes_e2e", "testes_agente", "churn_adicionadas", "churn_removidas", "churn_linhas", "arquivos_alterados",
               "lizard_ccn_total", "lizard_funcoes", "sonar_complexity", "sonar_cognitive_complexity",
               "sonar_ncloc", "tokens", "commit_final"]
 
@@ -90,13 +98,13 @@ def minutos(a, b):
 def subir_api():
     sh(["docker", "rm", "-f", "conduit-api"], check=False)
     env_args = [a for k in DB_ENV for a in ("-e", k)]
-    preparo = sh(["docker", "run", "--rm", "--network", "host", "-v", f"{CONDUIT}:/app", "-w", "/app", *env_args,
+    preparo = sh(["docker", "run", "--rm", "--network", "host", "-v", f"{API}:/app", "-w", "/app", *env_args,
                   NODE_IMG, "bash", "-c",
                   "npm ci --no-audit --no-fund && npx prisma generate && npx prisma migrate reset --force --skip-seed"],
                  env=DB_ENV, check=False)
     if preparo.returncode != 0:
         return False, preparo.stdout[-2000:]
-    sh(["docker", "run", "-d", "--name", "conduit-api", "--network", "host", "-v", f"{CONDUIT}:/app", "-w", "/app",
+    sh(["docker", "run", "-d", "--name", "conduit-api", "--network", "host", "-v", f"{API}:/app", "-w", "/app",
         *env_args, "-e", "NODE_ENV=development", "-e", "PORT=3000", NODE_IMG, "npx", "nx", "serve", "api"], env=DB_ENV)
     for _ in range(90):
         try:
@@ -105,6 +113,69 @@ def subir_api():
         except Exception:
             time.sleep(2)
     return False, sh(["docker", "logs", "--tail", "50", "conduit-api"], check=False).stdout
+
+
+def subir_web():
+    sh(["docker", "rm", "-f", "conduit-web"], check=False)
+    sh(["docker", "run", "-d", "--name", "conduit-web", "--network", "host", "-v", f"{WEB}:/app", "-w", "/app", PW_IMG,
+        "bash", "-c", "npm i -g bun@1 >/dev/null 2>&1 && bun install && bun run serve --host 127.0.0.1 --port 8080 --strictPort"])
+    for _ in range(90):
+        try:
+            urllib.request.urlopen(WEB_URL, timeout=2)
+            return True, ""
+        except Exception:
+            time.sleep(2)
+    return False, sh(["docker", "logs", "--tail", "50", "conduit-web"], check=False).stdout
+
+
+def subir_app():
+    ok, log = subir_api()
+    if ok:
+        ok, log = subir_web()
+    if ok:
+        criar_usuario_demo()
+    return ok, log
+
+
+def criar_usuario_demo():
+    """A suíte E2E (modo spa) usa o usuário `johndoe` com um artigo, como no back-end de demonstração do RealWorld."""
+    def post(caminho, corpo, token=None):
+        req = urllib.request.Request(f"{HOST}/api{caminho}", json.dumps(corpo).encode(),
+                                     {"Content-Type": "application/json", **({"Authorization": f"Token {token}"} if token else {})})
+        return json.load(urllib.request.urlopen(req))
+    token = post("/users", {"user": {"username": "johndoe", "email": "john@example.com", "password": "johndoe123"}})["user"]["token"]
+    post("/articles", {"article": {"title": "John demo article", "description": "d", "body": "b", "tagList": ["demo"]}}, token)
+
+
+def rodar_playwright(pasta_testes, relatorio):
+    """Roda specs Playwright contra o front; retorna {criterio: [testes_total, testes_falhos]} (critério = arquivo sem .spec.ts)
+    e o conjunto de testes reprovados (arquivo::título)."""
+    relatorio.parent.mkdir(parents=True, exist_ok=True)
+    sh(["docker", "run", "--rm", "--network", "host", "-v", f"{E2E_RUNNER}:/r", "-v", f"{pasta_testes}:/r/tests:ro",
+        "-v", f"{relatorio.parent}:/out", "-w", "/r", "-e", "TESTDIR=/r/tests", "-e", f"RELATORIO=/out/{relatorio.name}",
+        "-e", f"WEB_URL={WEB_URL}", "-e", f"API_BASE={HOST}/api", "-e", "TEST_MODE=spa", "-e", "CI=",
+        PW_IMG, "npx", "playwright", "test", "--grep-invert", "@security"], check=False)
+    por_criterio, falhos = {}, set()
+
+    def visitar(suite):
+        for spec in suite.get("specs", []):
+            crit = Path(spec["file"]).name.split(".spec.")[0]
+            total, f = por_criterio.get(crit, [0, 0])
+            for t in spec["tests"]:
+                status = t["results"][-1]["status"] if t["results"] else "skipped"
+                if status == "skipped":
+                    continue
+                total += 1
+                if status != "passed":
+                    f += 1
+                    falhos.add(f"{spec['file']}::{spec['title']}")
+            por_criterio[crit] = [total, f]
+        for filho in suite.get("suites", []):
+            visitar(filho)
+
+    for suite in json.loads(relatorio.read_text()).get("suites", []):
+        visitar(suite)
+    return por_criterio, falhos
 
 
 def rodar_hurl(arquivos, relatorio):
@@ -142,8 +213,9 @@ def rodar_postman(relatorio):
 
 
 def medir_lizard():
-    saida = sh([sys.executable, "-m", "lizard", "-l", "typescript", "--csv", "-x", "*/migrations/*", "-x",
-                "*/node_modules/*", str(CONDUIT / "src")], check=False).stdout
+    saida = sh([sys.executable, "-m", "lizard", "-l", "typescript", "-l", "javascript", "-l", "vue", "--csv",
+                "-x", "*/migrations/*", "-x", "*/node_modules/*", "-x", "*.spec.*", "-x", "*.test.*",
+                str(API / "src"), str(WEB / "src")], check=False).stdout
     linhas = [l for l in csv.reader(saida.splitlines()) if len(l) > 1 and l[1].isdigit()]
     return sum(int(l[1]) for l in linhas), len(linhas)
 
@@ -154,8 +226,8 @@ def medir_sonar(chave):
         return {}
     sh(["docker", "run", "--rm", "--network", "host", "-e", f"SONAR_HOST_URL={url}", "-e", "SONAR_TOKEN",
         "-v", f"{CONDUIT}:/usr/src", "sonarsource/sonar-scanner-cli:11",
-        f"-Dsonar.projectKey={chave}", "-Dsonar.sources=src", "-Dsonar.qualitygate.wait=false",
-        "-Dsonar.exclusions=**/migrations/**,**/tests/**,**/*.test.ts,**/node_modules/**", "-Dsonar.scm.disabled=true"],
+        f"-Dsonar.projectKey={chave}", "-Dsonar.sources=api/src,web/src", "-Dsonar.qualitygate.wait=false",
+        "-Dsonar.exclusions=**/migrations/**,**/tests/**,**/*.test.*,**/*.spec.*,**/node_modules/**", "-Dsonar.scm.disabled=true"],
        env={"SONAR_TOKEN": token})
     auth = {"Authorization": "Basic " + b64encode(f"{token}:".encode()).decode()}
 
@@ -173,15 +245,19 @@ def medir_sonar(chave):
 
 def cmd_linha_base(_):
     git("checkout", "-q", "--detach", COMMIT_BASE)
-    ok, log = subir_api()
+    ok, log = subir_app()
     if not ok:
         sys.exit(log)
     falhas, total = rodar_postman(RESULTADOS / "linha-base" / "postman.json")
+    e2e = [rodar_playwright(E2E_SUITE, RESULTADOS / "linha-base" / f"e2e-{i}.json") for i in (1, 2)]
+    e2e_falhas = sorted(e2e[0][1] | e2e[1][1])
+    e2e_instaveis = sorted(e2e[0][1] ^ e2e[1][1])
     ccn, funcoes = medir_lizard()
     base = {"commit": COMMIT_BASE, "postman_total": total, "postman_falhas": sorted(falhas),
+            "e2e_total": sum(t for t, _ in e2e[0][0].values()), "e2e_falhas": e2e_falhas, "e2e_instaveis": e2e_instaveis,
             "lizard_ccn_total": ccn, "lizard_funcoes": funcoes, **medir_sonar("conduit-base"), "ts": agora()}
     (RESULTADOS / "linha-base" / "linha-base.json").write_text(json.dumps(base, indent=2, ensure_ascii=False))
-    print(json.dumps({k: v for k, v in base.items() if k != "postman_falhas"}, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in base.items() if not k.endswith(("_falhas", "_instaveis"))}, ensure_ascii=False))
 
 
 def cmd_iniciar(a):
@@ -241,6 +317,22 @@ def contar_asserts(arquivo):
     return total
 
 
+def contar_testes_tela(arquivo):
+    """Contagem estática dos testes de tela: cada chamada test(...) do Playwright."""
+    return len(re.findall(r"^\s*test(?:\.only)?\(", arquivo.read_text(), re.M))
+
+
+def rodar_ocultos(pasta_fase, saida):
+    """Hurl (API) e Playwright (tela) da fase, somados por critério: {criterio: [verificacoes, falhas]}."""
+    criterios = rodar_hurl(sorted(pasta_fase.glob("*.hurl")), saida / "hurl")
+    if list(pasta_fase.glob("*.spec.ts")):
+        tela, _ = rodar_playwright(pasta_fase, saida / "tela.json")
+        for c, (t, f) in tela.items():
+            atual = criterios.get(c, [0, 0])
+            criterios[c] = [atual[0] + t, atual[1] + f]
+    return criterios
+
+
 def cmd_esclarecer(a):
     e = estado(a.id)
     with testes_ocultos() as (raiz, versao):
@@ -275,31 +367,37 @@ def avaliar_codigo(id_, nome, n):
     e = estado(id_)
     evento(id_, f"{nome}_inicio", n=n)
     base = json.loads((RESULTADOS / "linha-base" / "linha-base.json").read_text())
-    ok, log = subir_api()
+    ok, log = subir_app()
     if not ok:
         with testes_ocultos() as (raiz, versao):
-            arquivos = sorted((raiz / e["tarefa"] / e["fase"]).glob("*.hurl"))
-            explicitos = sum(contar_asserts(f) for f in arquivos if not eh_lacuna(f.stem))
-            lacunas = sum(1 for f in arquivos if eh_lacuna(f.stem))
-        reg = {"n": n, "aprovado": False, "erro": "build", "criterios_falhos": ["BUILD"], "regressoes": "",
+            fase = raiz / e["tarefa"] / e["fase"]
+            contagem = {}
+            for f in sorted(fase.glob("*.hurl")) + sorted(fase.glob("*.spec.ts")):
+                c = f.name.split(".")[0]
+                contagem[c] = contagem.get(c, 0) + (contar_asserts(f) if f.suffix == ".hurl" else contar_testes_tela(f))
+            explicitos = sum(v for c, v in contagem.items() if not eh_lacuna(c))
+            lacunas = sum(1 for c in contagem if eh_lacuna(c))
+        reg = {"n": n, "aprovado": False, "erro": "build", "criterios_falhos": ["BUILD"], "regressoes": "", "regressoes_e2e": "",
                "defeitos": explicitos, "asserts": explicitos, "lacunas_total": lacunas, "lacunas_aprovadas": 0}
         evento(id_, nome, versao=versao, **reg)
         return reg, [], log
     with testes_ocultos() as (raiz, versao):
-        criterios = rodar_hurl(sorted((raiz / e["tarefa"] / e["fase"]).glob("*.hurl")), pasta(id_) / f"hurl-{n}")
+        criterios = rodar_ocultos(raiz / e["tarefa"] / e["fase"], pasta(id_) / f"ocultos-{n}")
     evento(id_, f"{nome}_testes", versao=versao)
     falhas_pm, _ = rodar_postman(pasta(id_) / f"postman-{n}.json")
+    _, falhas_e2e = rodar_playwright(E2E_SUITE, pasta(id_) / f"e2e-{n}.json")
     regressoes = sorted(falhas_pm - set(base["postman_falhas"]))
+    regressoes_e2e = sorted(falhas_e2e - set(base["e2e_falhas"]) - set(base["e2e_instaveis"]))
     explicitos = {c: v for c, v in criterios.items() if not eh_lacuna(c)}
     lacunas = {c: v for c, v in criterios.items() if eh_lacuna(c)}
     falhos = sorted(c for c, (_, f) in explicitos.items() if f)
-    reg = {"n": n, "aprovado": bool(explicitos) and not falhos and not regressoes, "criterios_falhos": falhos,
-           "regressoes": len(regressoes), "defeitos": sum(f for _, f in explicitos.values()),
+    reg = {"n": n, "aprovado": bool(explicitos) and not falhos and not regressoes and not regressoes_e2e,
+           "criterios_falhos": falhos, "regressoes": len(regressoes), "regressoes_e2e": len(regressoes_e2e), "defeitos": sum(f for _, f in explicitos.values()),
            "asserts": sum(t for t, _ in explicitos.values()), "lacunas_total": len(lacunas),
            "lacunas_aprovadas": sum(1 for _, f in lacunas.values() if not f),
            "lacunas_falhas": sorted(c for c, (_, f) in lacunas.items() if f)}
     evento(id_, nome, **reg)
-    return reg, regressoes, ""
+    return reg, regressoes + regressoes_e2e, ""
 
 
 def cmd_avaliar(a):
@@ -313,7 +411,7 @@ def cmd_avaliar(a):
     if reg["criterios_falhos"]:
         print("Critérios que falharam (repasse só os IDs ao agente):", ", ".join(reg["criterios_falhos"]))
     if regressoes:
-        print(f"Regressões: {len(regressoes)} asserções que passavam no código original agora falham.")
+        print(f"Regressões: {len(regressoes)} verificações (Postman e E2E de tela) que passavam no código original agora falham.")
     if decorrido > TIMEBOX_MIN:
         print("TIMEBOX ESTOURADO: finalize a execução como falha.")
 
@@ -352,6 +450,10 @@ def cmd_finalizar(a):
         arquivos += 1
         adic += int(ad) if ad.isdigit() else 0
         remov += int(rm) if rm.isdigit() else 0
+    testes_agente = 0
+    for bloco in git("diff", "-U0", e["partida"], final, "--", "api", "web").split("diff --git ")[1:]:
+        if any(t in bloco.split("\n", 1)[0] for t in TESTE_AGENTE):
+            testes_agente += len(re.findall(r"^\+\s*(?:it|test)(?:\.\w+)?\(", bloco, re.M))
     ccn, funcoes = medir_lizard()
     linha = {"id": a.id, "tarefa": e["tarefa"], "tipo": e["tipo"], "condicao": e["condicao"], "fase": e["fase"],
              "executor": e["executor"], "inicio": inicio, "fim": fim, "lead_time_min": min(lead, TIMEBOX_MIN),
@@ -360,7 +462,8 @@ def cmd_finalizar(a):
              "defeitos_ocultos": ultima.get("defeitos", ""), "asserts_ocultos": ultima.get("asserts", ""),
              "lacunas_total": ultima.get("lacunas_total", ""), "lacunas_aprovadas": ultima.get("lacunas_aprovadas", ""),
              "perguntas": len(perguntas), "lacunas_perguntadas": len({x["lacuna"] for x in perguntas if x["lacuna"] != "fora"}),
-             "regressoes": ultima.get("regressoes", ""), "churn_adicionadas": adic, "churn_removidas": remov,
+             "regressoes": ultima.get("regressoes", ""), "regressoes_e2e": ultima.get("regressoes_e2e", ""),
+             "testes_agente": testes_agente, "churn_adicionadas": adic, "churn_removidas": remov,
              "churn_linhas": adic + remov, "arquivos_alterados": arquivos, "lizard_ccn_total": ccn,
              "lizard_funcoes": funcoes, "tokens": a.tokens or "", "commit_final": final,
              **medir_sonar(f"conduit-{a.id}")}
