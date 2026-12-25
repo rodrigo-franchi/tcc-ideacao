@@ -1,0 +1,14 @@
+{
+  "commit": "30b68e1e881462b2f4164ea09ab4c4f5699c7b0b",
+  "postman_total": 311,
+  "postman_falhas": [
+    "Articles by Tag::The first tag is dragons",
+    "Articles by Tag::The second tag is training"
+  ],
+  "lizard_ccn_total": 161,
+  "lizard_funcoes": 118,
+  "sonar_complexity": "148",
+  "sonar_cognitive_complexity": "88",
+  "sonar_ncloc": "1326",
+  "ts": "2026-12-24T18:17:26+00:00"
+}

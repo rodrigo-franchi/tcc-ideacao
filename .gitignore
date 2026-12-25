@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 ~$*
+# relatórios brutos (podem conter JWT de teste)
+resultados/**/postman*.json
+resultados/**/hurl-*/
+resultados/**/ocultos-*/
+resultados/**/e2e-*.json
+resultados/linha-base/postman.json
+resultados/mapa-revisao.csv
