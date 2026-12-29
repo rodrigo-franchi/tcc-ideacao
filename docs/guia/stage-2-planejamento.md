@@ -15,7 +15,7 @@
 2. [x] **C:** criar fork do projeto experimental, rodar a aplicação e os testes existentes; registrar versão do Node, comandos e tempo de execução em `docs/protocolo/ambiente.md`.
 3. [x] **C:** rodar a suíte externa de API (Hurl) do RealWorld contra o fork. Se não rodar em até 1 dia de esforço, acionar a alternativa (full-stack-fastapi-template) e registrar a decisão.
 4. [x] **C:** fixar versões: GitHub Copilot (extensão e modelo), AI-DLC (tag/commit do `awslabs/aidlc-workflows`), temperatura/parâmetros quando configuráveis.
-5. [ ] **A:** rascunhar o catálogo de 8 tarefas (4 novas, 4 legadas), cada uma com enunciado v1, mudança v2 e critério de aceite, em `docs/protocolo/tarefas.md`. Rascunho pronto para revisão.
+5. [x] **A:** rascunhar o catálogo de 8 tarefas (4 novas, 4 legadas), cada uma com enunciado v1, mudança v2 e critério de aceite, em `docs/protocolo/tarefas.md`. Rascunho pronto para revisão.
 6. [ ] **B:** escrever a rubrica de revisão cega (legibilidade, aderência à arquitetura, duplicação, tratamento de erros; escala 1–5) em `docs/protocolo/rubrica.md`. Rascunho pronto para revisão.
 
 ## Semana 5 (14/12–20/12) — instrumentos
