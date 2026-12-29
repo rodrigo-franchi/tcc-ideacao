@@ -34,9 +34,9 @@ H2 (custo da mudança): o lead time mediano da mudança de requisito (v2) é men
 
 H3 (mecanismo — retrabalho): o AI-DLC apresenta menos ciclos de correção e menor volume de código reescrito.
 
-H4 (mecanismo — complexidade): o código entregue com o AI-DLC apresenta complexidade ciclomática e cognitiva igual ou menor.
+H4 (mecanismo — complexidade): o código entregue com o AI-DLC apresenta complexidade ciclomática e cognitiva, medidas por ferramenta independente (SonarQube), igual ou menor.
 
-H5 (não inferioridade de qualidade): a taxa de aprovação nos testes de aceitação ocultos e a taxa de regressões não são piores com o AI-DLC.
+H5 (não inferioridade de qualidade): o número de defeitos detectados pela suíte de testes oculta e o número de regressões não são maiores com o AI-DLC.
 
 H6 (exploratória): o efeito difere entre desenvolvimento novo e manutenção legada.
 
@@ -48,7 +48,7 @@ Avaliar experimentalmente se o AI-DLC, aplicado sobre um mesmo assistente de IA,
 
 Objetivos específicos:
 
-1. Caracterizar o AI-DLC e sua implementação de referência (awslabs/aidlc-workflows), delimitando as práticas adotadas no experimento.
+1. Caracterizar o AI-DLC e sua implementação de referência (awslabs/aidlc-workflows), delimitando as práticas adotadas no experimento às fases Inception e Construction aplicadas à codificação.
 
 2. Construir um catálogo de 8 tarefas (4 novas e 4 legadas), cada uma com uma mudança de requisito posterior e testes de aceitação ocultos definidos antes da execução.
 
@@ -70,6 +70,8 @@ IA e agentes na Engenharia de Software. Revisões sistemáticas mapeiam o uso de
 
 AI-DLC. A AWS (2025) apresentou o AI-DLC como metodologia em que a IA conduz o fluxo com supervisão humana: na fase Inception, a intenção de negócio é convertida em requisitos e unidades de trabalho validados pela equipe; na Construction, são propostos arquitetura, modelos de domínio, código e testes; na Operations, a infraestrutura e a implantação. A implementação de referência é aberta (licença MIT-0) e executa sobre diferentes assistentes, incluindo o GitHub Copilot (AWSLABS, 2025), o que permite isolar o efeito do processo mantendo o mesmo modelo.
 
+Método experimental. O desenho segue as diretrizes de experimentação e de pesquisa empírica em Engenharia de Software (WOHLIN et al., 2012; KITCHENHAM et al., 2002) e de relato de experimentos (JEDLITSCHKA; CIOLKOWSKI; PFAHL, 2008), com a tipologia de quase-experimentos de Shadish, Cook e Campbell (2002). As métricas são derivadas dos objetivos pela abordagem GQM (BASILI; CALDIERA; ROMBACH, 1994). A complexidade é medida pela complexidade ciclomática (MCCABE, 1976) e cognitiva (CAMPBELL, 2018). Como os agentes de IA são não determinísticos, a análise segue as recomendações de Arcuri e Briand (2011) para algoritmos aleatorizados, com teste de Wilcoxon (1945) e tamanho de efeito de Cliff (1993), e o protocolo é pré-registrado para evitar decisões analíticas posteriores aos dados (NOSEK et al., 2018).
+
 Lacuna. A literatura sustenta que a complexidade e o retrabalho tardio são caros e que a IA, sozinha, não garante entregas mais rápidas e estáveis; entretanto, não foram localizados estudos controlados que avaliem se um processo de IA com início mais exigente, como o AI-DLC, reduz o custo de mudança. Esta pesquisa busca preencher esse recorte em escala exploratória, seguindo as diretrizes de experimentação em Engenharia de Software de Wohlin et al. (2012).
 
 ## 6. Formato
@@ -85,7 +87,7 @@ Enquadramento metodológico: para cada dimensão prevista no Regulamento e no eb
 | Dimensão | Opções da documentação | Escolha do grupo | Justificativa |
 |---|---|---|---|
 | Composição do grupo | dois ou três discentes (Art. 6º) | **três integrantes** | a divisão de papéis permite separar autoria dos testes, execução e revisão cega; o protocolo também é executável por um integrante |
-| Tema | temas das Normas Complementares (Art. 4º) | **Tema 3: Codificação Assistida por IA Generativa** | o experimento usa GenAI (GitHub Copilot) para gerar, revisar e refatorar código; o recorte avalia o AI-DLC como processo que conduz essa codificação assistida |
+| Tema | temas das Normas Complementares (Art. 4º) | **Tema 3: Codificação Assistida por IA Generativa** | o experimento usa GenAI (GitHub Copilot) para gerar, revisar e refatorar código; o recorte avalia o AI-DLC apenas na codificação assistida, sem implantação (deploy), conforme validado no Gate 1 |
 | Natureza | básica ou aplicada | **aplicada** | busca resolver um problema prático: o retrabalho e o lead time no desenvolvimento assistido por IA |
 | Objetivo | exploratória, descritiva ou explicativa | **explicativa** | investiga o efeito do processo (variável independente) sobre lead time, retrabalho e complexidade (variáveis dependentes); pelo tamanho da amostra, os resultados terão leitura exploratória |
 | Procedimento | bibliográfica, documental, levantamento, campo, quase-experimental, experimental ou pesquisa-ação | **quase-experimental** | há manipulação do processo, mas não há randomização de unidades em grupos distintos: cada tarefa é executada nas duas condições e serve de controle de si mesma |
@@ -94,21 +96,23 @@ Enquadramento metodológico: para cada dimensão prevista no Regulamento e no eb
 | Formato | artigo científico ou relatório técnico (Art. 12) | **relatório técnico** | a Tabela 8 do ebook associa a pesquisa de desenvolvimento experimental ao relatório técnico |
 | Fonte de dados | código próprio, código licenciado ou dados públicos | **código aberto licenciado (MIT)** | não envolve pessoas nem dados pessoais e dispensa o CEP (Art. 21) |
 
-Desenho. Quase-experimento pareado intra-tarefa (cada tarefa é executada nas duas condições), conforme Wohlin et al. (2012).
+Desenho. Quase-experimento pareado intra-tarefa (cada tarefa é executada nas duas condições) (SHADISH; COOK; CAMPBELL, 2002), planejado e relatado segundo as diretrizes de Wohlin et al. (2012), Kitchenham et al. (2002) e Jedlitschka, Ciolkowski e Pfahl (2008). As métricas foram derivadas dos objetivos pela abordagem GQM (BASILI; CALDIERA; ROMBACH, 1994).
 
-Projeto experimental. RealWorld “Conduit”, aplicação de referência em Node.js/Express de código aberto (licença MIT), que possui especificação OpenAPI oficial e suíte externa de testes de API (GOTHINKSTER, 2024). Por estar sem manutenção ativa desde 2024, oferece código legado real; novas funcionalidades podem ser adicionadas em módulos independentes. A escolha será confirmada no piloto do Stage 2.
+Escopo. Restrito à codificação assistida por IA (Tema 3): das fases do AI-DLC, são aplicadas a Inception e a Construction às tarefas de código; a fase Operations (infraestrutura e implantação) e o deploy ficam fora do escopo.
+
+Projeto experimental. RealWorld “Conduit”, confirmado no Gate 1: aplicação de referência em Node.js/Express (TypeScript e Prisma) de código aberto (licença MIT), que possui especificação OpenAPI oficial e suíte externa de testes de API (GOTHINKSTER, 2024). Por estar sem manutenção ativa desde 2024, oferece código legado real; novas funcionalidades podem ser adicionadas em módulos independentes. O piloto do Stage 2 valida o ambiente e a execução da suíte externa de testes.
 
 Condições. Linha de base: GitHub Copilot em modo agente, como utilizado atualmente pelo grupo. Intervenção: o mesmo GitHub Copilot, mesmo modelo e mesmos parâmetros, com as regras do AI-DLC (awslabs/aidlc-workflows) em versão fixada. Assim, a única variável manipulada é o processo.
 
-Amostra. 8 tarefas pequenas ou médias (4 de desenvolvimento novo e 4 de manutenção legada). Cada tarefa possui duas fases: v1 (requisito inicial) e v2 (mudança de requisito revelada apenas após o aceite da v1, simulando descobertas de pré e pós-implantação). Total: 8 tarefas × 2 condições × 2 fases = 32 execuções, com tempo máximo por execução. Trata-se de estudo exploratório, sem pretensão de generalização estatística.
+Amostra. 8 tarefas pequenas ou médias (4 de desenvolvimento novo e 4 de manutenção legada). Cada tarefa possui duas fases: v1 (requisito inicial) e v2 (mudança de requisito revelada apenas após o aceite da v1, simulando descobertas de pré e pós-implantação). Total: 8 tarefas × 2 condições × 2 fases = 32 execuções, com tempo médio estimado de 30 minutos e máximo de 45 minutos por execução (cerca de 16 horas de execução no total). Trata-se de estudo exploratório, sem pretensão de generalização estatística.
 
-Controle de vieses. Tarefas, mudanças de requisito e testes de aceitação ocultos serão escritos antes da coleta por um integrante que não executa; o protocolo será pré-registrado por commit datado; todas as execuções partirão do mesmo commit; a ordem das condições será alternada entre tarefas; a revisão de qualidade será cega à condição; nenhuma execução será descartada sem registro.
+Controle de vieses. Tarefas, mudanças de requisito e testes de aceitação ocultos serão escritos antes da coleta por um integrante que não executa; o protocolo será pré-registrado por commit e tag datados (NOSEK et al., 2018); todas as execuções partirão do mesmo commit; a ordem das condições será alternada entre tarefas; a revisão de qualidade será cega à condição; nenhuma execução será descartada sem registro.
 
-Lead time (definição operacional). Intervalo entre a disponibilização do requisito ao executor e o aceite da entrega (todos os testes ocultos aprovados). Será registrado o tempo de relógio e o tempo de intervenção humana, por timestamps automáticos do script e do git.
+Lead time (definição operacional). Intervalo entre a disponibilização do requisito ao executor e o aceite da entrega (todos os testes ocultos aprovados). Será registrado automaticamente em cada execução, a partir dos timestamps gravados pelo script de execução e pelo log da sessão do agente (início, cada ciclo de correção e aceite) e do histórico do git, separando o tempo de relógio do tempo de intervenção humana.
 
-Métricas. Principal: lead time total (v1 + v2). Secundárias: lead time v1 e v2; ciclos de correção até o aceite; linhas reescritas (churn); complexidade ciclomática e cognitiva (ferramenta lizard); taxa de aprovação nos testes ocultos; regressões da v1 na v2; intervenções humanas; consumo de tokens, quando disponível.
+Métricas. Principal: lead time total (v1 + v2). Secundárias: lead time v1 e v2; retrabalho para absorver a mudança surpresa da v2 (ciclos de correção até o aceite e linhas reescritas, ou churn); complexidade ciclomática (MCCABE, 1976) e cognitiva (CAMPBELL, 2018), calculadas por ferramenta independente (SonarQube), com o lizard como verificação cruzada; qualidade, medida pelo número de defeitos detectados pela suíte de testes oculta e pelas regressões da v1 na v2; intervenções humanas; consumo de tokens, quando disponível.
 
-Análise. Estatística descritiva (mediana, intervalo interquartil), diferença pareada por tarefa, teste de Wilcoxon pareado e tamanho de efeito, apresentados separadamente para desenvolvimento novo e manutenção legada, com gráficos de cada par. A relevância prática será discutida independentemente da significância estatística.
+Análise. Estatística descritiva (mediana, intervalo interquartil), diferença pareada por tarefa, teste de Wilcoxon pareado (WILCOXON, 1945) e tamanho de efeito delta de Cliff (CLIFF, 1993), seguindo as recomendações de Arcuri e Briand (2011) para resultados não determinísticos, apresentados separadamente para desenvolvimento novo e manutenção legada, com gráficos de cada par. A relevância prática será discutida independentemente da significância estatística.
 
 Ameaças à validade e mitigação. Não determinismo do modelo (versão fixada e registro de todas as execuções); aprendizagem do executor (alternância de ordem e de executor); tamanho amostral reduzido (enquadramento exploratório e tamanho de efeito); representatividade do projeto (projeto aberto e auditável, com testes externos).
 
@@ -142,9 +146,13 @@ Semanas: 1–3 = 16/11 a 06/12/2026; 4–5 = 07/12 a 20/12/2026; 6 = 11/01 a 17/
 
 AKCIT. Trabalho de conclusão de curso: método Stage-gate®. Goiânia: AKCIT; CEIA/UFG, 2025.
 
+ARCURI, A.; BRIAND, L. A practical guide for using statistical tests to assess randomized algorithms in software engineering. In: INTERNATIONAL CONFERENCE ON SOFTWARE ENGINEERING (ICSE), 33., 2011, Honolulu. Proceedings [...]. New York: ACM, 2011. p. 1-10. DOI: 10.1145/1985793.1985795.
+
 AWS – AMAZON WEB SERVICES. AI-Driven Development Life Cycle: reimagining software engineering. AWS DevOps & Developer Productivity Blog, 31 jul. 2025. Disponível em: https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/. Acesso em: 6 dez. 2026.
 
 AWSLABS. aidlc-workflows: AI-Driven Life Cycle (AI-DLC) adaptive workflow steering rules for AI coding agents. GitHub, 2025. Disponível em: https://github.com/awslabs/aidlc-workflows. Acesso em: 6 dez. 2026.
+
+BASILI, V. R.; CALDIERA, G.; ROMBACH, H. D. The goal question metric approach. In: MARCINIAK, J. J. (ed.). Encyclopedia of software engineering. New York: John Wiley & Sons, 1994. p. 528-532.
 
 BECKER, J. et al. Measuring the impact of early-2025 AI on experienced open-source developer productivity. arXiv, 2025. arXiv:2507.09089.
 
@@ -156,6 +164,10 @@ BORDENS, K. S.; ABBOTT, B. B. Research design and methods: a process approach. 1
 
 BROOKS, F. P. No silver bullet: essence and accidents of software engineering. Computer, v. 20, n. 4, p. 10-19, 1987. DOI: 10.1109/MC.1987.1663532.
 
+CAMPBELL, G. A. Cognitive complexity: an overview and evaluation. In: INTERNATIONAL CONFERENCE ON TECHNICAL DEBT (TechDebt), 2018, Gothenburg. Proceedings [...]. New York: ACM, 2018. p. 57-58. DOI: 10.1145/3194164.3194186.
+
+CLIFF, N. Dominance statistics: ordinal analyses to answer ordinal questions. Psychological Bulletin, v. 114, n. 3, p. 494-509, 1993. DOI: 10.1037/0033-2909.114.3.494.
+
 DORA – DEVOPS RESEARCH AND ASSESSMENT. Accelerate State of DevOps Report 2024. Mountain View: Google Cloud, 2024. Disponível em: https://dora.dev/research/2024/dora-report/. Acesso em: 6 dez. 2026.
 
 FORSGREN, N.; HUMBLE, J.; KIM, G. Accelerate: the science of lean software and DevOps. Portland: IT Revolution, 2018.
@@ -166,13 +178,21 @@ HONG, S. et al. MetaGPT: meta programming for a multi-agent collaborative framew
 
 HOU, X. et al. Large language models for software engineering: a systematic literature review. ACM Transactions on Software Engineering and Methodology, v. 33, n. 8, 2024. arXiv:2308.10620.
 
+JEDLITSCHKA, A.; CIOLKOWSKI, M.; PFAHL, D. Reporting experiments in software engineering. In: SHULL, F.; SINGER, J.; SJØBERG, D. I. K. (ed.). Guide to advanced empirical software engineering. London: Springer, 2008. p. 201-228. DOI: 10.1007/978-1-84800-044-5_8.
+
 JIMENEZ, C. E. et al. SWE-bench: can language models resolve real-world GitHub issues? In: INTERNATIONAL CONFERENCE ON LEARNING REPRESENTATIONS (ICLR), 12., 2024. Anais [...]. 2024. arXiv:2310.06770.
+
+KITCHENHAM, B. A. et al. Preliminary guidelines for empirical research in software engineering. IEEE Transactions on Software Engineering, v. 28, n. 8, p. 721-734, 2002. DOI: 10.1109/TSE.2002.1027796.
 
 KRASNER, H. The cost of poor software quality in the US: a 2022 report. [S. l.]: Consortium for Information & Software Quality (CISQ), 2022.
 
 MARCONI, M. A.; LAKATOS, E. M. Metodologia do trabalho científico. 9. ed. São Paulo: Atlas, 2021.
 
+MCCABE, T. J. A complexity measure. IEEE Transactions on Software Engineering, v. SE-2, n. 4, p. 308-320, 1976. DOI: 10.1109/TSE.1976.233837.
+
 NIST – NATIONAL INSTITUTE OF STANDARDS AND TECHNOLOGY. The economic impacts of inadequate infrastructure for software testing. Gaithersburg: NIST, 2002. (Planning Report 02-3).
+
+NOSEK, B. A. et al. The preregistration revolution. Proceedings of the National Academy of Sciences, v. 115, n. 11, p. 2600-2606, 2018. DOI: 10.1073/pnas.1708274114.
 
 OUSTERHOUT, J. A philosophy of software design. 2. ed. Palo Alto: Yaknyam Press, 2021.
 
@@ -180,9 +200,13 @@ PENG, S. et al. The impact of AI on developer productivity: evidence from GitHub
 
 QIAN, C. et al. ChatDev: communicative agents for software development. In: ANNUAL MEETING OF THE ASSOCIATION FOR COMPUTATIONAL LINGUISTICS (ACL), 62., 2024. Anais [...]. 2024. arXiv:2307.07924.
 
+SHADISH, W. R.; COOK, T. D.; CAMPBELL, D. T. Experimental and quasi-experimental designs for generalized causal inference. Boston: Houghton Mifflin, 2002.
+
 STRIPE. The developer coefficient. San Francisco: Stripe, 2018.
 
 TORNHILL, A.; BORG, M. Code Red: the business impact of code quality – a quantitative study of 39 proprietary production codebases. In: INTERNATIONAL CONFERENCE ON TECHNICAL DEBT (TechDebt), 5., 2022. Anais [...]. 2022. arXiv:2203.04374.
+
+WILCOXON, F. Individual comparisons by ranking methods. Biometrics Bulletin, v. 1, n. 6, p. 80-83, 1945. DOI: 10.2307/3001968.
 
 WOHLIN, C. et al. Experimentation in software engineering. Berlin: Springer, 2012.
 

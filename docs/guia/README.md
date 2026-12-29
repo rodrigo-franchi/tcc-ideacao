@@ -27,9 +27,11 @@ Recessos: 21/12/2026 a 10/01/2027 e 08/02 a 10/02/2027 (Carnaval). Entrega inici
 
 | Papel | Responsabilidade | Integrante |
 |---|---|---|
-| A — Tarefas e testes | Catálogo de tarefas, mudanças v2, testes de aceitação ocultos | _definir_ |
-| B — Revisão cega e análise | Revisão de qualidade sem saber a condição; apoio estatístico | _definir_ |
-| C — Execução | Script de execução, rodadas, consolidação dos dados, redação | Rodrigo (sugestão) |
+| A — Tarefas e testes | Catálogo de tarefas, mudanças v2, testes de aceitação ocultos | Rodrigo |
+| B — Revisão cega e análise | Revisão de qualidade sem saber a condição; apoio estatístico | Rafael |
+| C — Execução | Script de execução, rodadas, consolidação dos dados, redação | Daniel |
+
+**Regra:** o executor (C) nunca vê os testes ocultos, que ficam num repositório privado do A.
 
 **Se o grupo ficar reduzido:** cada stage tem a seção "Se ficar sozinho". A regra geral é escrever tarefas e testes **antes** de executar, com commit datado, e declarar a perda do cegamento como limitação.
 
